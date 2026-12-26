@@ -566,16 +566,14 @@
     .panel .read-strip div, .panel .read-strip b { color: #142028; }
     .gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; justify-items: center; align-items: center; }
     .gauge { width: min(100%, 78px); max-width: 78px; height: auto; aspect-ratio: 1; border: 3px solid #3d6a48; background: #07140c; box-shadow: inset 0 0 0 1px #1d3a28, 0 2px 0 #08110c; }
-    .helm-board { display: grid; grid-template-columns: 48px 1fr 48px; grid-template-rows: auto auto; gap: 6px 10px; align-items: center; }
+    .helm-board { display: grid; grid-template-columns: 1fr 48px; grid-template-rows: auto; gap: 6px 10px; align-items: center; }
     .helm-board .lever { height: 92px; }
     .helm-board .lever { justify-self: center; }
-    .helm-board #btnProp { grid-column: 2; grid-row: 1; width: 100%; min-height: 42px; }
-    .helm-board .rudder-track { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 34px; }
-    .helm-board .rudder-handle { width: 28px; height: 28px; }
+    .helm-board #btnProp { grid-column: 1; grid-row: 1; width: 100%; min-height: 42px; }
     .gauges figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
     .gauges figcaption { font-size: 9px; letter-spacing: .06em; color: #31404c; }
     .gauge-caps { display: none; }
-    .helm-caps { display: grid; grid-template-columns: 48px 48px 1fr; gap: 8px; font-size: 9px; letter-spacing: .06em; color: #31404c; text-align: center; margin-bottom: 4px; }
+    .helm-caps { display: grid; grid-template-columns: 1fr 48px; gap: 8px; font-size: 9px; letter-spacing: .06em; color: #31404c; text-align: center; margin-bottom: 4px; }
     .helm-stack { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr); gap: 10px; align-items: end; }
     .console .lever { height: 92px; width: 46px; border-radius: 12px; background: #243038; }
     .console .handle { width: 38px; height: 20px; border-radius: 7px; }
@@ -672,9 +670,1310 @@
     @media (max-width: 720px) and (orientation: portrait) {
       .console { height: 46vh; flex-direction: unset; }
     }
+    button, .contact, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    input, select, textarea { font-size: 16px; }
+    @media (max-width: 900px) {
+      .topbar {
+        padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+        gap: 6px;
+        align-items: stretch;
+      }
+      .brandline { font-size: 11px; gap: 6px; letter-spacing: .06em; width: 100%; }
+      .brandline span { display: none; }
+      #viewLabel { display: block; width: 100%; color: #d7e6ef; }
+      .selector { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .selector button, #btnSubType { width: 100%; min-height: 46px; padding: 8px 4px; font-size: 12px; letter-spacing: .04em; }
+      .status { display: none; }
+      #matchGate {
+        top: 0; right: 0; left: 0; bottom: 0;
+        align-items: flex-start;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      }
+      .gate-card { width: 100%; margin: auto 0; padding: 16px 14px; }
+      .gate-card h1 { font-size: 22px; }
+      .gate-card p { font-size: 14px; line-height: 1.45; }
+      .gate-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .gate-row button { width: 100%; min-height: 52px; font-size: 15px; }
+      .console {
+        height: min(54dvh, 520px);
+        padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+        overflow: hidden;
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+      .console-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        align-content: start;
+        padding-bottom: 4px;
+      }
+      .panel, .actions { overflow: visible; }
+      .panel { padding: 8px; }
+      .gauge { width: min(100%, 62px); max-width: 62px; }
+      .helm-caps { grid-template-columns: 52px 1fr 52px; font-size: 10px; }
+      .helm-board { grid-template-columns: 52px 1fr 52px; gap: 8px; }
+      .console .lever, .helm-board .lever { width: 52px; height: 96px; }
+      .console .handle { width: 42px; height: 28px; }
+      .helm-board #btnProp, .easy-throttle button, .actions .launch, .actions .hw-btn, .actions .sos-btn, .switch-row button, .helm-order .hw-btn, .contact,
+      #btnSonarMode, #btnControlMode, #btnIntercept, #btnRise, #btnLevel, #btnDive {
+        min-height: 46px;
+        font-size: 13px;
+        padding: 8px 6px;
+      }
+      .easy-throttle { gap: 8px; margin-top: 8px; }
+      .easy-throttle button { flex: 1 1 0; }
+      .console #throttleReadout { display: block !important; margin-top: 6px; font-size: 12px; color: #142028; letter-spacing: .06em; }
+      .console .rudder-track, .rudder-track { height: 48px; }
+      .console .rudder-handle, .rudder-handle { width: 40px; height: 40px; }
+      .helm-order { grid-template-columns: 1fr auto; gap: 8px; }
+      .hdg-order { font-size: 13px; }
+      .hdg-order input, .console #headingOrder, .console #torpDepth { min-height: 46px; width: 72px; font-size: 16px; }
+      #depthMap, body.view-drive #depthMap { height: 112px; }
+      #contactList { max-height: 168px; }
+      .contact { padding: 8px 10px; font-size: 13px; white-space: normal; border-radius: 6px; }
+      .console .contact span { white-space: normal; }
+      .switch-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+      .actions .action-read { max-height: none; font-size: 12px; line-height: 1.35; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .actions .kicker, .actions .action-read, .actions #sosHint, .actions #sonarReadout, .actions .sonar-meter, .actions #sonarStatus, .actions #btnNuke, .actions #btnSos, .actions #btnRevive { grid-column: 1 / -1; }
+      .live-hdg, #damageReadout, .result, .area-alert {
+        font-size: 12px;
+        letter-spacing: .06em;
+        padding: 6px 8px;
+        max-width: calc(100vw - 16px);
+      }
+      .live-hdg {
+        top: calc(max(6px, env(safe-area-inset-top)) + 96px);
+        left: 8px;
+        right: auto;
+        max-width: 46%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #damageReadout {
+        top: calc(max(6px, env(safe-area-inset-top)) + 132px) !important;
+        left: 8px;
+        right: auto;
+        max-width: 46%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .result, .area-alert {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        transform: none;
+        text-align: center;
+      }
+      .result { top: calc(max(6px, env(safe-area-inset-top)) + 136px); }
+      .area-alert {
+        top: auto;
+        bottom: calc(min(64dvh, 100dvh - 198px) + 8px);
+      }
+    }
+    @media (max-width: 720px) and (orientation: portrait) {
+      .console {
+        height: min(64dvh, calc(100dvh - 198px));
+        position: absolute;
+      }
+      .console-main {
+        grid-template-columns: 1fr;
+        padding-bottom: 158px;
+        touch-action: pan-y;
+      }
+      .actions .kicker,
+      .actions .action-read,
+      .actions #sonarReadout,
+      .actions .sonar-meter,
+      .actions #sonarStatus,
+      .actions #sosHint { display: none !important; }
+      .console .actions {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        bottom: calc(114px + env(safe-area-inset-bottom));
+        z-index: 3;
+        max-height: none;
+        overflow: visible;
+        padding: 4px;
+        gap: 4px;
+        background: linear-gradient(#e7edf1, #c5ced6);
+        border: 1px solid #8b97a2;
+        border-radius: 6px;
+      }
+      .actions .launch, .actions .hw-btn, .actions .sos-btn { min-height: 42px; }
+      .console-main .panel:nth-child(2) .kicker { display: none; }
+      .switch-row {
+        position: relative;
+        z-index: 4;
+        background: #10161c;
+        margin-top: 4px;
+      }
+      body.view-drive .panel .attack-only { display: block; }
+      body.view-drive .console-main .panel:nth-child(2) { order: 1; }
+      body.view-drive .console-main .panel:nth-child(3) { order: 2; }
+      body.view-drive .console-main .panel:nth-child(1) { order: 3; }
+      body.view-attack .console-main .panel:nth-child(3) { order: 1; }
+      body.view-attack .console-main .panel:nth-child(2) { order: 2; }
+      body.view-attack .console-main .panel:nth-child(1) { order: 3; }
+      .gauges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .gauge { width: min(100%, 56px); }
+      #depthMap, body.view-drive #depthMap { height: 88px; }
+      #contactList { max-height: none; }
+      .helm-caps, .helm-board .lever { display: none; }
+      .helm-board { grid-template-columns: 1fr; }
+      .helm-board #btnProp { grid-column: 1; min-height: 46px; }
+      .helm-order { grid-template-columns: minmax(0, 1fr) minmax(112px, 38%); }
+      .helm-order .hw-btn { width: 100%; min-width: 112px; }
+      .panel { padding: 8px 8px 10px; }
+    }
+    @media (max-width: 720px) and (orientation: portrait) and (max-height: 740px) {
+      .console { height: min(74dvh, calc(100dvh - 148px)); }
+      .console-main { padding-bottom: 148px; }
+      .console-main .panel { padding: 6px; }
+      .easy-throttle { margin-top: 4px; }
+      .helm-order { margin-top: 4px; }
+      .console .actions {
+        bottom: calc(108px + env(safe-area-inset-bottom));
+        gap: 4px;
+        padding: 4px;
+      }
+      .actions .launch, .actions .hw-btn, .actions .sos-btn, .helm-board #btnProp, .easy-throttle button, .helm-order .hw-btn {
+        min-height: 40px;
+      }
+      .helm-board .rudder-track, .rudder-track { height: 40px; }
+      .console .rudder-handle, .rudder-handle { width: 34px; height: 34px; }
+      .hdg-order input, .console #headingOrder { min-height: 40px; }
+      .area-alert { bottom: calc(min(74dvh, 100dvh - 148px) + 8px); }
+      .live-hdg { top: calc(max(6px, env(safe-area-inset-top)) + 92px); }
+      #damageReadout { top: calc(max(6px, env(safe-area-inset-top)) + 126px) !important; left: 8px; right: auto; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .topbar {
+        padding: max(4px, env(safe-area-inset-top)) 6px 4px;
+        flex-wrap: nowrap;
+        align-items: center;
+      }
+      .brandline { width: auto; flex: 0 1 auto; }
+      .brandline span:nth-child(2),
+      .brandline span:nth-child(3),
+      .brandline span:nth-child(4),
+      #viewLabel { display: none; }
+      .selector { width: auto; flex: 1 1 auto; grid-template-columns: repeat(4, minmax(72px, 1fr)); }
+      .selector button, #btnSubType { min-height: 40px; font-size: 11px; }
+      .console {
+        height: min(62dvh, 248px);
+        max-height: none;
+        padding: 4px 6px max(4px, env(safe-area-inset-bottom));
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+      .console-main {
+        grid-template-columns: 128px 248px 210px minmax(230px, 1fr);
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 6px;
+      }
+      .panel { overflow: auto; }
+      .console-main .kicker, .helm-caps, .helm-board .lever, .console #throttleReadout { display: none !important; }
+      .easy-throttle { margin-top: 4px; gap: 4px; }
+      .helm-board { grid-template-columns: 1fr; gap: 4px; }
+      .helm-board #btnProp { grid-column: 1; min-height: 36px; }
+      .helm-order { margin-top: 2px; grid-template-columns: 64px minmax(96px, 1fr); }
+      .helm-order .hw-btn, .hdg-order input, .console #headingOrder { min-height: 40px; }
+      .console-main .panel { padding: 4px; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; position: static; }
+      .actions .launch, .actions .hw-btn, .easy-throttle button, .switch-row button, .helm-board #btnProp,
+      #btnSonarMode, #btnControlMode, #btnIntercept, #btnRise, #btnLevel, #btnDive { min-height: 40px; font-size: 12px; padding: 6px 4px; }
+      .console .actions { position: static; max-height: none; overflow: auto; }
+      .switch-row { grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; z-index: 5; background: #10161c; }
+      .easy-throttle button { min-width: 0; }
+      #depthMap, body.view-drive #depthMap { height: 64px; }
+      #contactList { max-height: 72px; }
+      .contact { min-height: 36px; font-size: 12px; }
+      .live-hdg, #damageReadout { top: 52px !important; font-size: 11px; }
+      .result { top: 84px; }
+      .area-alert { top: auto; bottom: calc(min(62dvh, 248px) + 6px); }
+      #matchGate { bottom: 0; align-items: center; }
+      .gate-row { grid-template-columns: 1fr 1fr; }
+    }
+    .menu-btn, .menu-sheet, .joystick, .weapon-pad { pointer-events: auto; }
+    .menu-btn {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      z-index: 40;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      background: #d5dbe1;
+      border: 1px solid #8d99a4;
+      border-radius: 6px;
+    }
+    .menu-btn i {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #1a242c;
+      border-radius: 2px;
+    }
+    .menu-sheet {
+      position: fixed;
+      top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+      right: max(8px, env(safe-area-inset-right));
+      z-index: 40;
+      width: min(220px, calc(100vw - 16px));
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      background: #172028;
+      border: 1px solid #8b97a2;
+      border-radius: 8px;
+    }
+    .menu-sheet[hidden] { display: none; }
+    .menu-sheet button { width: 100%; min-height: 44px; font-size: 13px; }
+    .topbar { padding-right: 62px; }
+    .joystick, .weapon-pad { display: none; }
+    body.match-live .joystick, body.match-live .weapon-pad { display: block; }
+    .joystick {
+      position: fixed;
+      left: max(10px, env(safe-area-inset-left));
+      width: 112px;
+      height: 112px;
+      z-index: 26;
+      border-radius: 50%;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 45%, #243440, #0c141a 72%);
+      border: 2px solid #8aa0b0;
+      box-shadow: 0 4px 0 #081018;
+    }
+    .joystick::before, .joystick::after {
+      content: "";
+      position: absolute;
+      background: rgba(180, 210, 190, .28);
+    }
+    .joystick::before { left: 50%; top: 14px; bottom: 14px; width: 2px; transform: translateX(-50%); }
+    .joystick::after { top: 50%; left: 14px; right: 14px; height: 2px; transform: translateY(-50%); }
+    #stickKnob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 46px;
+      height: 46px;
+      margin: -23px 0 0 -23px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f0e2b0, #8d8458 62%, #3a3420);
+      border: 1px solid #efe6b8;
+      pointer-events: none;
+    }
+    .weapon-pad {
+      position: fixed;
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 26;
+      width: 168px;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(12, 18, 24, .88);
+      border: 1px solid #8b97a2;
+      border-radius: 8px;
+    }
+    body.match-live .weapon-pad { display: grid; }
+    .weapon-pad button {
+      min-height: 48px;
+      padding: 4px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 2px;
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+    .weapon-pad button.active { outline: 2px solid #f0d27a; }
+    .weapon-pad .sym { width: 22px; height: 22px; display: block; }
+    #btnFire {
+      grid-column: 1 / -1;
+      min-height: 52px;
+      background: #c44532;
+      color: #fff;
+      border-color: #8d2d20;
+      font-size: 16px;
+      letter-spacing: .12em;
+    }
+    @media (max-width: 900px) {
+      .selector { grid-template-columns: 1fr 1fr; }
+      #btnSound, #btnSubType { display: none; }
+      .joystick { width: 104px; height: 104px; }
+      .weapon-pad { width: 156px; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .joystick { width: 88px; height: 88px; }
+      #stickKnob { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+      .weapon-pad { width: 148px; }
+      .weapon-pad button { min-height: 40px; }
+      #btnFire { min-height: 42px; font-size: 14px; }
+    }
+    #hudDepth { display: none; }
+    @media (max-width: 900px) and (orientation: portrait) {
+      body.match-live {
+        --dial-h: 112px;
+        --weapon-h: 64px;
+        --rest-h: min(32dvh, 260px);
+        --hud-h: calc(var(--dial-h) + var(--weapon-h) + var(--rest-h) + env(safe-area-inset-bottom));
+      }
+      body.match-live .console {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--hud-h);
+        max-height: none;
+        padding: calc(var(--dial-h) + var(--weapon-h) + 4px) 6px calc(6px + env(safe-area-inset-bottom));
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        -webkit-overflow-scrolling: touch;
+      }
+      body.match-live .console-main {
+        grid-template-columns: 1fr;
+        overflow: visible;
+        padding: 52px 0 4px;
+        touch-action: pan-y;
+        flex: 0 0 auto;
+      }
+      body.match-live .console-main .panel:nth-child(1) {
+        position: fixed;
+        left: 108px;
+        right: 82px;
+        bottom: calc(var(--rest-h) + var(--weapon-h) + env(safe-area-inset-bottom));
+        height: var(--dial-h);
+        z-index: 28;
+        margin: 0;
+        padding: 4px 2px;
+        overflow: hidden;
+        order: 0;
+      }
+      body.match-live .console-main .panel:nth-child(1) .kicker,
+      body.match-live .console-main .panel:nth-child(1) figcaption,
+      body.match-live .dial-read { display: none; }
+      body.match-live .gauges {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+        height: 100%;
+        align-content: center;
+      }
+      body.match-live .gauge { width: min(100%, 52px); max-width: 52px; }
+      body.match-live .joystick {
+        display: block;
+        left: 6px;
+        right: auto;
+        width: 96px;
+        height: 96px;
+        bottom: calc(var(--rest-h) + var(--weapon-h) + 8px + env(safe-area-inset-bottom));
+        z-index: 30;
+      }
+      body.match-live #hudDepth {
+        display: grid;
+        position: fixed;
+        right: 6px;
+        bottom: calc(var(--rest-h) + var(--weapon-h) + 8px + env(safe-area-inset-bottom));
+        z-index: 30;
+        width: 72px;
+        height: 96px;
+        place-content: center;
+        text-align: center;
+        background: rgba(8, 16, 22, .92);
+        border: 1px solid #8b97a2;
+        border-radius: 8px;
+        color: #f4f7ef;
+      }
+      body.match-live #hudDepth span { display: block; font-size: 10px; letter-spacing: .08em; color: #c5d4de; }
+      body.match-live #hudDepth b { display: block; font-size: 16px; margin-top: 4px; }
+      body.match-live .weapon-pad {
+        display: grid;
+        left: 6px;
+        right: 6px;
+        width: auto;
+        bottom: calc(var(--rest-h) + env(safe-area-inset-bottom));
+        height: var(--weapon-h);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+        z-index: 30;
+      }
+      body.match-live .weapon-pad button { min-height: 52px; }
+      body.match-live #btnFire { grid-column: auto; min-height: 52px; font-size: 14px; }
+      body.match-live .menu-btn {
+        top: auto;
+        right: auto;
+        left: 8px;
+        bottom: calc(var(--rest-h) - 50px + env(safe-area-inset-bottom));
+        z-index: 42;
+      }
+      body.match-live .menu-sheet {
+        top: auto;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        bottom: calc(58px + env(safe-area-inset-bottom));
+        max-height: calc(var(--rest-h) - 8px);
+        overflow: auto;
+      }
+      body.match-live .topbar { padding-right: 8px; }
+      body.match-live .console .actions {
+        position: static;
+        left: auto;
+        right: auto;
+        bottom: auto;
+      }
+      body.match-live .switch-row { position: relative; z-index: 4; flex: 0 0 auto; }
+      body.match-live .live-hdg { max-width: 42%; }
+    }
+    @media (max-width: 900px) and (orientation: portrait) and (max-height: 700px) {
+      body.match-live {
+        --dial-h: 96px;
+        --weapon-h: 54px;
+        --rest-h: min(38dvh, 250px);
+      }
+      body.match-live .joystick, body.match-live #hudDepth { width: 84px; height: 84px; }
+      body.match-live #hudDepth { width: 68px; }
+      body.match-live .console-main .panel:nth-child(1) { left: 96px; right: 76px; }
+      body.match-live .gauge { width: min(100%, 42px); max-width: 42px; }
+    }
+
+    /* Landscape active-ping sonar HUD */
+    body.scope-hud {
+      background: #070d0e;
+      color: #e5e7eb;
+      font-family: "Courier New", Courier, "Lucida Console", monospace;
+    }
+    body.scope-hud::before {
+      opacity: .55;
+      background-image:
+        linear-gradient(rgba(46, 232, 141, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(46, 232, 141, .045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 2;
+    }
+    body.scope-hud::after { opacity: .08; }
+    body.scope-hud #crt { z-index: 1; }
+    body.scope-hud .hud { z-index: 6; }
+    body.scope-hud .topbar,
+    body.scope-hud .console,
+    body.scope-hud .live-hdg,
+    body.scope-hud #hudDepth,
+    body.scope-hud .weapon-pad .weapon { display: none !important; }
+    body.scope-hud .brand-block,
+    body.scope-hud .depth-card,
+    body.scope-hud .top-actions,
+    body.scope-hud .status-pill,
+    body.scope-hud .dive-panel,
+    body.scope-hud .steer-label,
+    body.scope-hud #btnHudProp,
+    body.scope-hud #helmNote { display: none; }
+    body.scope-hud.match-live .brand-block,
+    body.scope-hud.match-live .depth-card,
+    body.scope-hud.match-live .top-actions,
+    body.scope-hud.match-live .status-pill,
+    body.scope-hud.match-live .dive-panel,
+    body.scope-hud.match-live .steer-label,
+    body.scope-hud.match-live #btnHudProp { display: block; }
+    body.scope-hud.match-live .top-actions { display: flex; }
+    body.scope-hud .brand-block {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      z-index: 32;
+      pointer-events: none;
+      color: #e5e7eb;
+    }
+    body.scope-hud .brand-block b {
+      display: block;
+      font-size: clamp(13px, 1.7vw, 18px);
+      letter-spacing: .14em;
+      font-weight: 700;
+    }
+    body.scope-hud .brand-block span {
+      display: block;
+      margin-top: 2px;
+      font-size: clamp(9px, 1.15vw, 11px);
+      letter-spacing: .08em;
+      color: #c5cdc8;
+    }
+    body.scope-hud .depth-card {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 42px);
+      left: max(12px, env(safe-area-inset-left));
+      z-index: 32;
+      width: min(248px, 28vw);
+      padding: 7px 8px 8px;
+      pointer-events: none;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+    }
+    body.scope-hud .depth-card .kicker {
+      color: #bfa870;
+      font-size: 10px;
+      letter-spacing: .16em;
+      margin-bottom: 4px;
+    }
+    body.scope-hud #depthMap {
+      display: block;
+      width: 100%;
+      height: clamp(78px, 16vh, 118px);
+      background: #071416;
+      border: 1px solid #3a3428;
+    }
+    body.scope-hud .top-actions {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 42;
+      gap: 8px;
+      pointer-events: none;
+    }
+    body.scope-hud .top-actions button {
+      pointer-events: auto;
+      min-height: 40px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #e5e7eb;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+      font: 700 11px/1 "Courier New", Courier, monospace;
+      letter-spacing: .08em;
+    }
+    body.scope-hud .top-actions svg { width: 16px; height: 16px; stroke: #bfa870; fill: none; }
+    body.scope-hud .menu-btn {
+      position: static;
+      width: auto;
+      height: auto;
+      display: inline-flex;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+    }
+    body.scope-hud .menu-btn i { display: none; }
+    body.scope-hud .menu-btn svg { width: 16px; height: 16px; stroke: #bfa870; fill: none; }
+    body.scope-hud .menu-sheet {
+      top: calc(max(10px, env(safe-area-inset-top)) + 50px);
+      right: max(12px, env(safe-area-inset-right));
+      width: min(240px, calc(100vw - 24px));
+      max-height: min(62vh, 420px);
+      overflow: auto;
+      background: rgba(10, 18, 20, .94);
+      border: 1px solid #6e6142;
+      color: #e5e7eb;
+    }
+    body.scope-hud .menu-sheet button {
+      background: #122022;
+      color: #e5e7eb;
+      border: 1px solid #6e6142;
+    }
+    body.scope-hud .chat-panel {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 50px);
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 43;
+      width: min(260px, calc(100vw - 24px));
+      padding: 8px;
+      background: rgba(10, 18, 20, .94);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+      color: #e5e7eb;
+      pointer-events: auto;
+    }
+    body.scope-hud .chat-panel[hidden] { display: none; }
+    body.scope-hud .chat-panel h2 {
+      font-size: 11px;
+      letter-spacing: .14em;
+      color: #bfa870;
+      margin-bottom: 6px;
+    }
+    body.scope-hud #chatLog {
+      min-height: 72px;
+      max-height: 140px;
+      overflow: auto;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #d5ddd8;
+    }
+    body.scope-hud .steer-label {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + clamp(108px, 18vh, 132px));
+      z-index: 28;
+      width: clamp(104px, 14vw, 128px);
+      text-align: center;
+      color: #bfa870;
+      font-size: 10px;
+      letter-spacing: .16em;
+      pointer-events: none;
+    }
+    body.scope-hud .joystick {
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(12px, env(safe-area-inset-bottom)) !important;
+      width: clamp(104px, 14vw, 128px);
+      height: clamp(104px, 14vw, 128px);
+      background: radial-gradient(circle at 50% 42%, #1a2426, #070d0e 72%);
+      border: 1px solid #6e6142;
+      box-shadow: inset 0 0 0 8px rgba(0,0,0,.35), inset 0 8px 16px rgba(0,0,0,.55);
+    }
+    body.scope-hud .joystick::before,
+    body.scope-hud .joystick::after { background: rgba(191, 168, 112, .28); }
+    body.scope-hud .joystick .notch {
+      position: absolute;
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 7px solid #8c7a50;
+      pointer-events: none;
+    }
+    body.scope-hud .joystick .notch.n { top: 7px; left: 50%; margin-left: -5px; }
+    body.scope-hud .joystick .notch.s { bottom: 7px; left: 50%; margin-left: -5px; transform: rotate(180deg); }
+    body.scope-hud .joystick .notch.e { right: 8px; top: 50%; margin-top: -4px; transform: rotate(90deg); }
+    body.scope-hud .joystick .notch.w { left: 8px; top: 50%; margin-top: -4px; transform: rotate(-90deg); }
+    body.scope-hud #stickKnob {
+      width: 48px; height: 48px; margin: -24px 0 0 -24px;
+      background: radial-gradient(circle at 35% 30%, #f0e2b0, #bfa870 55%, #6a5a34);
+      border: 1px solid #e6d7a8;
+      box-shadow: 0 3px 0 #3a3020, 0 6px 10px rgba(0,0,0,.45);
+    }
+    body.scope-hud .status-pill {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 27;
+      display: none;
+      grid-template-columns: repeat(4, auto);
+      gap: 0;
+      padding: 7px 12px;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 999px;
+      color: #e5e7eb;
+      font-size: clamp(9px, 1.15vw, 12px);
+      letter-spacing: .04em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    body.scope-hud.match-live .status-pill { display: grid; }
+    body.scope-hud .status-pill span { padding: 0 10px; border-right: 1px solid rgba(110, 97, 66, .7); }
+    body.scope-hud .status-pill span:last-child { border-right: 0; }
+    body.scope-hud .status-pill b { font-weight: 700; }
+    body.scope-hud #mineClear { color: #2ee88d; }
+    body.scope-hud #minePort.hot, body.scope-hud #mineStbd.hot { color: #e59a42; }
+    body.scope-hud .dive-panel {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 108px);
+      z-index: 30;
+      width: 108px;
+      padding: 8px 8px 10px;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+      pointer-events: auto;
+    }
+    body.scope-hud #btnHudProp {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+      z-index: 31;
+      width: 108px;
+      min-height: 38px;
+      color: #e5e7eb;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+      font: 700 11px/1 "Courier New", Courier, monospace;
+      letter-spacing: .08em;
+      pointer-events: auto;
+    }
+    body.scope-hud #btnHudProp.cut {
+      color: #ffd0c8;
+      border-color: #c84630;
+      background: rgba(70, 24, 20, .88);
+    }
+    body.scope-hud #helmNote {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 46px);
+      transform: translateX(-50%);
+      z-index: 28;
+      padding: 4px 10px;
+      color: #e5e7eb;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 999px;
+      font-size: 11px;
+      pointer-events: none;
+    }
+    body.scope-hud #helmNote[hidden] { display: none !important; }
+    body.scope-hud .dive-panel .kicker {
+      text-align: center;
+      color: #bfa870;
+      font-size: 10px;
+      letter-spacing: .12em;
+      margin-bottom: 6px;
+    }
+    body.scope-hud .dive-track {
+      position: relative;
+      height: 132px;
+      margin: 0 auto;
+      width: 72px;
+    }
+    body.scope-hud .dive-track::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      bottom: 8px;
+      width: 10px;
+      margin-left: -5px;
+      border-radius: 8px;
+      background: #05090a;
+      border: 1px solid #6e6142;
+    }
+    body.scope-hud .dive-track button {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      padding: 0 0 0 2px;
+      background: transparent;
+      border: 0;
+      color: #c5cdc8;
+      font: 700 10px/1 "Courier New", Courier, monospace;
+      letter-spacing: .08em;
+      text-align: left;
+    }
+    body.scope-hud .dive-track #btnRise { top: 0; }
+    body.scope-hud .dive-track #btnLevel { top: 48px; }
+    body.scope-hud .dive-track #btnDive { top: 96px; }
+    body.scope-hud .dive-track button.active { color: #2ee88d; }
+    body.scope-hud #diveKnob {
+      position: absolute;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f0e2b0, #bfa870 58%, #6a5a34);
+      border: 1px solid #e6d7a8;
+      pointer-events: none;
+      top: 55px;
+    }
+    body.scope-hud .weapon-pad {
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom)) !important;
+      width: auto;
+      display: none;
+      position: fixed;
+      grid-template-columns: 118px 108px;
+      gap: 8px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+    body.scope-hud.match-live .weapon-pad { display: grid !important; }
+    body.scope-hud #weaponSelect {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #e5e7eb;
+      background: rgba(10, 18, 20, .82);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+      font: 700 12px/1 "Courier New", Courier, monospace;
+    }
+    body.scope-hud #weaponSelect .sym { width: 22px; height: 22px; }
+    body.scope-hud #btnFire {
+      grid-column: auto;
+      min-height: 52px;
+      color: #fff6f2;
+      background: #c84630;
+      border: 1px solid #8d3424;
+      border-radius: 8px;
+      box-shadow: inset 0 1px 0 rgba(255,220,200,.35), 0 3px 0 #6e2418;
+      font: 800 16px/1 "Courier New", Courier, monospace;
+      letter-spacing: .12em;
+    }
+    body.scope-hud #weaponPopup {
+      position: absolute;
+      right: 116px;
+      bottom: 60px;
+      width: 118px;
+      display: grid;
+      gap: 4px;
+      padding: 6px;
+      background: rgba(10, 18, 20, .94);
+      border: 1px solid #6e6142;
+      border-radius: 8px;
+    }
+    body.scope-hud #weaponPopup[hidden] { display: none; }
+    body.scope-hud #weaponPopup .weapon {
+      display: flex !important;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #e5e7eb;
+      background: #122022;
+      border: 1px solid #6e6142;
+      font: 700 11px/1 "Courier New", Courier, monospace;
+    }
+    body.scope-hud #weaponPopup .weapon.active { color: #2ee88d; border-color: #2ee88d; }
+    body.scope-hud .area-alert {
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(340px, 36vw);
+      padding: 6px 10px;
+      font-size: 10px;
+      background: rgba(10, 18, 20, .88);
+      border: 1px solid #e59a42;
+      color: #e59a42;
+    }
+    body.scope-hud #matchGate { bottom: 0; background: rgba(7, 13, 14, .72); }
+    body.scope-hud .gate-card {
+      background: rgba(10, 18, 20, .94);
+      border: 1px solid #6e6142;
+      color: #e5e7eb;
+    }
+    @media (max-height: 520px) {
+      body.scope-hud .depth-card { width: min(200px, 30vw); top: calc(max(8px, env(safe-area-inset-top)) + 34px); }
+      body.scope-hud #depthMap { height: 72px; }
+      body.scope-hud .dive-track { height: 108px; }
+      body.scope-hud .dive-track #btnLevel { top: 36px; }
+      body.scope-hud .dive-track #btnDive { top: 72px; }
+      body.scope-hud .dive-panel { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 96px); width: 96px; }
+      body.scope-hud #btnHudProp { width: 96px; min-height: 34px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 56px); }
+      body.scope-hud .weapon-pad { grid-template-columns: 104px 92px; }
+      body.scope-hud #weaponSelect, body.scope-hud #btnFire { min-height: 46px; }
+      body.scope-hud .joystick, body.scope-hud .steer-label { width: 96px; }
+      body.scope-hud .joystick { height: 96px; }
+      body.scope-hud .steer-label { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 98px); }
+      body.scope-hud .status-pill { font-size: 9px; padding: 5px 6px; bottom: max(8px, env(safe-area-inset-bottom)); }
+      body.scope-hud .status-pill span { padding: 0 6px; }
+    }
+    @media (max-width: 980px) and (orientation: landscape) {
+      body.scope-hud .status-pill {
+        left: 118px;
+        right: 220px;
+        width: auto;
+        transform: none;
+        grid-template-columns: 1fr 1fr;
+        border-radius: 10px;
+        white-space: normal;
+        font-size: 9px;
+      }
+      body.scope-hud .status-pill span { border-right: 0; padding: 1px 4px; }
+    }
+    @media (max-width: 820px) and (orientation: portrait) {
+      body.scope-hud .status-pill {
+        grid-template-columns: 1fr 1fr;
+        border-radius: 10px;
+        white-space: normal;
+        width: min(280px, calc(100vw - 230px));
+        font-size: 9px;
+      }
+      body.scope-hud .status-pill span { border-right: 0; padding: 2px 4px; }
+      body.scope-hud .depth-card { width: min(210px, 46vw); }
+    }
+
+    /* Quiet console theme */
+    body.scope-hud {
+      --panel: rgba(4, 10, 8, .72);
+      --edge: rgba(46, 232, 141, .16);
+      --edge-hi: rgba(46, 232, 141, .3);
+      --ink: #b9f5d2;
+      --ink-dim: #3f8a63;
+      --green: #2ee88d;
+      --amber: #f09a3e;
+      --brass: #d8b25e;
+      --brass-dk: #7d6430;
+      --fire: #c8442f;
+      --mono: Consolas, "SF Mono", ui-monospace, Menlo, monospace;
+      --pad: max(12px, env(safe-area-inset-left));
+      --pad-r: max(12px, env(safe-area-inset-right));
+      --pad-b: max(12px, env(safe-area-inset-bottom));
+      --col-r: 96px;
+      background: #0a0f10;
+    }
+    body.scope-hud::before, body.scope-hud::after { display: none !important; }
+    body.scope-hud .hud, body.scope-hud .hud button, body.scope-hud .gate-card, body.scope-hud .gate-card button {
+      font-family: var(--mono) !important;
+      text-shadow: none !important;
+    }
+    body.scope-hud .left-col {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: var(--pad);
+      z-index: 32;
+      width: 212px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    body.scope-hud.match-live .left-col { display: flex; }
+    body.scope-hud .left-col .brand-block,
+    body.scope-hud .left-col .depth-card { position: static; width: auto; top: auto; left: auto; }
+    body.scope-hud .brand-block b { font-size: 13px; letter-spacing: .08em; color: var(--ink); font-weight: 600; }
+    body.scope-hud .brand-block span { font-size: 10px; letter-spacing: .02em; color: var(--ink-dim); margin-top: 3px; }
+    body.scope-hud .depth-card {
+      padding: 2px 0 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+    }
+    body.scope-hud .objective {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--brass);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    body.scope-hud .objective span { font-size: 10px; letter-spacing: .14em; color: var(--brass-dk); }
+    body.scope-hud .objective b { font-weight: 600; }
+    body.scope-hud .objective.ready b, body.scope-hud .objective.warn b { color: #ff6a52; animation: objPulse 1s ease-in-out infinite; }
+    @keyframes objPulse { 50% { opacity: .55; } }
+    body.scope-hud #coach {
+      padding: 7px 10px;
+      border-left: 2px solid var(--green);
+      background: rgba(46, 232, 141, .07);
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    body.scope-hud #coach[hidden] { display: none; }
+    body.scope-hud #btnHoldLaunch {
+      position: fixed;
+      right: var(--pad-r);
+      bottom: calc(var(--pad-b) + 263px);
+      z-index: 31;
+      width: var(--col-r);
+      min-height: 50px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #ffe9df;
+      background: #3a120c;
+      border: 1px solid var(--brass);
+      border-radius: 6px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    body.scope-hud #btnHudPing {
+      position: fixed;
+      right: calc(var(--pad-r) + var(--col-r) + 8px);
+      bottom: var(--pad-b);
+      z-index: 31;
+      width: var(--col-r);
+      height: var(--ping-h, 76px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      overflow: hidden;
+      color: var(--ink-dim);
+      background: #06100c;
+      border: 1px solid var(--edge-hi);
+      border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px;
+      pointer-events: auto;
+    }
+    body.scope-hud.match-live #btnHudPing { display: flex; }
+    body.scope-hud #btnHudPing i {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--p, 1) * 100%);
+      background: rgba(46, 232, 141, .1);
+    }
+    body.scope-hud #btnHudPing b, body.scope-hud #btnHudPing small { position: relative; }
+    body.scope-hud #btnHudPing b { font-size: 15px; letter-spacing: .16em; }
+    body.scope-hud #btnHudPing small { font-size: 10px; }
+    body.scope-hud #btnHudPing.ready { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px rgba(46, 232, 141, .25); }
+    body.scope-hud #btnHudPing.ready i { background: rgba(46, 232, 141, .14); }
+    body.scope-hud #btnHudPing:active { transform: translateY(1px); }
+    body.scope-hud.match-live #btnHoldLaunch:not([hidden]) { display: flex; animation: objPulse 1.2s ease-in-out infinite; }
+    body.scope-hud #btnHoldLaunch i {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--p, 0) * 100%);
+      background: var(--fire);
+    }
+    body.scope-hud #btnHoldLaunch b, body.scope-hud #btnHoldLaunch small { position: relative; }
+    body.scope-hud #btnHoldLaunch b { font-size: 14px; letter-spacing: .12em; }
+    body.scope-hud #btnHoldLaunch small { font-size: 10px; color: #f3c9b9; }
+    body.scope-hud .depth-card .kicker,
+    body.scope-hud .dive-panel .kicker {
+      color: var(--ink-dim);
+      font-size: 10px;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+    body.scope-hud #depthMap { height: 86px; background: transparent; border: 0; }
+    body.scope-hud .depth-card .status-pill {
+      position: static;
+      transform: none;
+      width: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 14px;
+      margin-top: 7px;
+      padding: 7px 0 0;
+      background: none;
+      border: 0;
+      border-top: 1px solid var(--edge);
+      border-radius: 0;
+      color: var(--ink-dim);
+      font-size: 11px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    body.scope-hud .depth-card .status-pill span {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+    }
+    body.scope-hud .depth-card .status-pill b { color: var(--ink); font-weight: 400; }
+    body.scope-hud .depth-card .status-pill span:last-child b { margin-left: 3px; color: var(--ink-dim); }
+    body.scope-hud #mineClear { color: var(--ink) !important; }
+    body.scope-hud #minePort.hot, body.scope-hud #mineStbd.hot { color: var(--amber) !important; }
+    body.scope-hud #helmNote,
+    body.scope-hud .area-alert {
+      position: static !important;
+      transform: none !important;
+      max-width: none;
+      padding: 6px 10px;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-left: 2px solid var(--ink-dim);
+      border-radius: 4px;
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: .02em;
+      line-height: 1.35;
+      white-space: normal;
+      text-align: left;
+      font-weight: 400;
+      animation: none !important;
+    }
+    body.scope-hud .area-alert { border-left-color: var(--amber); color: #dfc19a; }
+    body.scope-hud .top-actions { top: max(10px, env(safe-area-inset-top)); right: var(--pad-r); gap: 6px; }
+    body.scope-hud .top-actions button,
+    body.scope-hud .menu-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: .06em;
+      box-shadow: none;
+    }
+    body.scope-hud .top-actions svg, body.scope-hud .menu-btn svg { width: 15px; height: 15px; stroke: var(--ink-dim); }
+    body.scope-hud .short-lbl { display: none; }
+    body.scope-hud .chat-panel, body.scope-hud .menu-sheet {
+      top: calc(max(10px, env(safe-area-inset-top)) + 44px);
+      background: rgba(14, 21, 22, .97);
+      border: 1px solid var(--edge-hi);
+      border-radius: 6px;
+      box-shadow: none;
+    }
+    body.scope-hud .chat-panel h2 { color: var(--ink-dim); letter-spacing: .06em; font-weight: 400; }
+    body.scope-hud .menu-sheet button {
+      background: transparent;
+      border: 1px solid var(--edge);
+      border-radius: 4px;
+      color: var(--ink);
+      font-weight: 400;
+      box-shadow: none;
+    }
+    body.scope-hud .steer-label {
+      left: var(--pad);
+      bottom: calc(var(--pad-b) + 118px);
+      width: 112px;
+      color: var(--ink-dim);
+      font-size: 10px;
+      letter-spacing: .1em;
+    }
+    body.scope-hud .joystick {
+      left: var(--pad);
+      bottom: var(--pad-b) !important;
+      width: 112px;
+      height: 112px;
+      background: radial-gradient(circle, #0c1311 55%, #070b0a 100%);
+      border: 2px solid var(--brass-dk);
+      box-shadow: inset 0 0 0 5px #0a0f0d, inset 0 0 0 6px rgba(216, 178, 94, .25);
+    }
+    body.scope-hud .joystick::before, body.scope-hud .joystick::after { background: rgba(216, 178, 94, .14); }
+    body.scope-hud .joystick .notch { border-bottom-color: var(--brass-dk); }
+    body.scope-hud #stickKnob {
+      width: 46px; height: 46px; margin: -23px 0 0 -23px;
+      background: radial-gradient(circle at 40% 35%, #ecd59c, #b8954e 58%, #6d5528);
+      border: 1px solid #f0dca4;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .6);
+    }
+    body.scope-hud .weapon-pad {
+      right: var(--pad-r);
+      bottom: var(--pad-b) !important;
+      grid-template-columns: var(--col-r) var(--col-r);
+      gap: 8px;
+    }
+    body.scope-hud #weaponSelect {
+      min-height: 50px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 400;
+      box-shadow: none;
+      gap: 5px;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+    body.scope-hud #weaponSelect .sym { width: 18px; height: 18px; opacity: .8; flex: none; }
+    body.scope-hud #weaponSelect {
+      position: fixed;
+      right: calc(var(--pad-r) + var(--col-r) + 8px);
+      bottom: calc(var(--pad-b) + var(--ping-h, 76px) + 8px);
+      width: var(--col-r);
+      border-color: var(--brass-dk) !important;
+    }
+    body.scope-hud .weapon-pad { pointer-events: none; }
+    body.scope-hud .weapon-pad > * { pointer-events: auto; }
+    body.scope-hud .weapon-pad #btnFire { grid-column: 2; }
+    body.scope-hud #btnFire {
+      min-height: 50px;
+      color: #fff1ea;
+      background: var(--fire);
+      border: 1px solid var(--brass);
+      border-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 210, 190, .25);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .14em;
+    }
+    body.scope-hud #btnFire:active { background: #8e3b30; }
+    body.scope-hud #weaponPopup {
+      right: calc(var(--col-r) + 8px);
+      bottom: calc(var(--ping-h, 76px) + 64px);
+      width: var(--col-r);
+      background: rgba(14, 21, 22, .97);
+      border: 1px solid var(--edge-hi);
+      border-radius: 6px;
+    }
+    body.scope-hud #weaponPopup .weapon {
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--edge);
+      border-radius: 4px;
+      font-weight: 400;
+    }
+    body.scope-hud #weaponPopup .weapon.active { color: #e6efe8; border-color: var(--ink-dim); background: #18231f; }
+    body.scope-hud #btnHudProp {
+      right: var(--pad-r);
+      bottom: calc(var(--pad-b) + 58px);
+      width: var(--col-r);
+      min-height: 34px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 400;
+    }
+    body.scope-hud #btnHudProp.cut { color: #e7b9ae; border-color: #7a3b31; background: rgba(60, 26, 22, .9); }
+    body.scope-hud .dive-panel {
+      right: var(--pad-r);
+      bottom: calc(var(--pad-b) + 100px);
+      width: var(--col-r);
+      padding: 7px 8px 8px;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+    }
+    body.scope-hud .dive-panel .kicker { text-align: left; }
+    body.scope-hud .dive-track { width: 100%; height: 120px; }
+    body.scope-hud .dive-track #btnLevel { top: 42px; }
+    body.scope-hud .dive-track #btnDive { top: 84px; }
+    body.scope-hud .dive-track::before { left: auto; right: 9px; margin-left: 0; width: 6px; background: #050807; border: 1px solid var(--brass-dk); }
+    body.scope-hud .dive-track button { color: var(--ink-dim); font-size: 11px; font-weight: 400; border: 0 !important; }
+    body.scope-hud .dive-track button.active { color: var(--green); }
+    body.scope-hud #diveKnob {
+      left: auto;
+      right: 2px;
+      margin-left: 0;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle at 40% 35%, #ecd59c, #b8954e 58%, #6d5528);
+      border: 1px solid #f0dca4;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .6);
+    }
+    body.scope-hud #matchGate { background: rgba(8, 12, 13, .8); }
+    body.scope-hud .gate-card { background: #0f1617; border: 1px solid var(--edge-hi); border-radius: 8px; box-shadow: none; }
+    @media (max-width: 980px) {
+      body.scope-hud .long-lbl { display: none; }
+      body.scope-hud .short-lbl { display: inline; }
+      body.scope-hud .left-col { width: 184px; }
+      body.scope-hud .brand-block span { display: none; }
+    }
+    @media (max-height: 520px) {
+      body.scope-hud { --pad-b: max(8px, env(safe-area-inset-bottom)); --col-r: 88px; }
+      body.scope-hud .left-col { top: max(8px, env(safe-area-inset-top)); gap: 6px; }
+      body.scope-hud .brand-block { display: none !important; }
+      body.scope-hud #btnHoldLaunch { min-height: 44px; bottom: calc(var(--pad-b) + 223px); }
+      body.scope-hud { --ping-h: 64px; }
+      body.scope-hud .objective { font-size: 12px; }
+      body.scope-hud #coach { font-size: 11px; padding: 5px 8px; }
+      body.scope-hud #depthMap { height: 54px; }
+      body.scope-hud .depth-card .kicker { display: none; }
+      body.scope-hud .left-col { max-height: calc(100vh - var(--pad-b) - 128px); overflow: hidden; }
+      body.scope-hud .depth-card { padding: 6px 8px 7px; }
+      body.scope-hud .depth-card .status-pill { font-size: 10px; margin-top: 5px; padding-top: 5px; gap: 2px 10px; }
+      body.scope-hud .joystick { width: 96px; height: 96px; }
+      body.scope-hud .steer-label { width: 96px; bottom: calc(var(--pad-b) + 100px); }
+      body.scope-hud #weaponSelect, body.scope-hud #btnFire { min-height: 44px; }
+      body.scope-hud #weaponSelect { font-size: 11px; gap: 4px; padding: 0 4px; }
+      body.scope-hud #weaponPopup { bottom: calc(var(--ping-h) + 58px); }
+      body.scope-hud #btnHudProp { min-height: 30px; bottom: calc(var(--pad-b) + 52px); }
+      body.scope-hud .dive-panel { bottom: calc(var(--pad-b) + 90px); padding: 5px 6px 6px; }
+      body.scope-hud .dive-track { height: 96px; }
+      body.scope-hud .dive-track button { height: 28px; }
+      body.scope-hud .dive-track #btnLevel { top: 34px; }
+      body.scope-hud .dive-track #btnDive { top: 68px; }
+      body.scope-hud .top-actions button, body.scope-hud .menu-btn { min-height: 32px; }
+    }
   </style>
 </head>
-<body class="view-drive mode-full">
+<body class="view-drive mode-full scope-hud">
   <div id="crt"><canvas id="scope"></canvas></div>
   <div id="matchGate">
     <div class="gate-card">
@@ -687,11 +1986,58 @@
         <button id="btnStartMatch" type="button">START SINGLE PLAYER</button>
         <button id="btnMultiplayer" type="button" disabled>MULTIPLAYER COMING SOON</button>
       </div>
-      <p>Helm, ping, passive listen, torpedo launch, throttle, and the depth map stay on the console below. The boat starts at SLOW, 6 knots.</p>
+      <p>Follow the gold arrow to the enemy coast, then hold LAUNCH. Sink anything that tries to stop you, and stop them reaching your coast.</p>
     </div>
   </div>
 
   <div class="hud">
+    <div class="left-col" id="leftCol">
+      <div class="brand-block">
+        <b>NUCLEAR BLUFF</b>
+        <span id="brandLive">MATCH LIVE, CAPTAIN!</span>
+      </div>
+      <div class="objective" id="objective"><span>GOAL</span><b id="objText">Reach the enemy coast</b></div>
+      <div id="coach" hidden></div>
+      <div class="depth-card">
+        <div class="kicker">DEPTH MAP</div>
+        <canvas id="depthMap"></canvas>
+        <div class="status-pill" id="statusPill">
+          <span>SPD <b id="statusSpeed">0.0 KT</b></span>
+          <span>HDG <b id="statusHeading">000°</b></span>
+          <span>DEPTH <b id="statusDepth">120 M</b></span>
+          <span>MINES <b id="minePort">P</b><b id="mineClear">CLEAR</b><b id="mineStbd">S</b></span>
+        </div>
+      </div>
+      <div id="helmNote" hidden></div>
+      <div class="area-alert" id="areaAlert" hidden>CONTACT ENTERING AREA</div>
+    </div>
+    <div class="top-actions">
+      <button id="btnChat" type="button" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z" stroke-width="1.8"/></svg>
+        CHAT
+      </button>
+      <button class="menu-btn" id="btnMenu" type="button" aria-label="More and settings" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke-width="1.8"/><circle cx="18" cy="17" r="2.2" stroke-width="1.6"/></svg>
+        <span class="long-lbl">MORE / SETTINGS</span><span class="short-lbl">MORE</span>
+      </button>
+    </div>
+    <div class="chat-panel" id="chatPanel" hidden>
+      <h2>CREW CHANNEL</h2>
+      <div id="chatLog">Radio watch standing by. Single player match.</div>
+    </div>
+    <div class="steer-label">STEER</div>
+    <div class="dive-panel">
+      <div class="kicker">DIVE CONTROL</div>
+      <div class="dive-track" id="diveTrack">
+        <button id="btnRise" type="button">RISE</button>
+        <button id="btnLevel" class="active" type="button">LEVEL</button>
+        <button id="btnDive" type="button">DIVE</button>
+        <div id="diveKnob"></div>
+      </div>
+    </div>
+    <button id="btnHudProp" type="button">PROP ON</button>
+    <button id="btnHudPing" type="button"><i></i><b>PING</b><small id="pingState">ready</small></button>
+    <button id="btnHoldLaunch" type="button" hidden><i></i><b>LAUNCH</b><small>hold</small></button>
     <header class="topbar plate">
       <div class="brandline">
         <b>NUCLEAR BLUFF</b>
@@ -718,10 +2064,45 @@
       </div>
     </header>
 
-    <div class="result plate" id="resultBanner">STANDBY</div>
+    <div class="menu-sheet" id="menuSheet" hidden>
+      <button id="menuSound" type="button">SOUND ON</button>
+      <button id="menuRole" type="button">ROLE BALANCED</button>
+      <button id="menuSonar" type="button">SONAR ACTIVE</button>
+      <button id="menuControl" type="button">CONTROL FULL</button>
+      <button id="menuIntercept" type="button">INTERCEPT</button>
+      <button id="menuRise" type="button">RISE</button>
+      <button id="menuLevel" type="button">LEVEL</button>
+      <button id="menuDive" type="button">DIVE</button>
+      <button id="menuPing" type="button">ACTIVE PING</button>
+      <button id="menuPassive" type="button">PASSIVE LISTEN</button>
+      <button id="menuNuke" type="button">ARM NUCLEAR</button>
+      <button id="menuProp" type="button">PROP ON</button>
+    </div>
+    <div class="joystick" id="stick" role="button" tabindex="0" aria-label="Steer">
+      <i class="notch n"></i><i class="notch s"></i><i class="notch e"></i><i class="notch w"></i>
+      <div id="stickKnob"></div>
+    </div>
+    <div class="weapon-pad" id="weaponPad">
+      <button id="weaponSelect" type="button" aria-haspopup="true" aria-expanded="false">
+        <svg class="sym" id="weaponSelectIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h11l5-3v6l-5-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 9v6" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="weaponSelectLbl">TORP 5</span>
+        <span aria-hidden="true">v</span>
+      </button>
+      <div id="weaponPopup" hidden>
+        <button class="weapon active" data-weapon="torpedo" type="button">
+          <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h11l5-3v6l-5-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 9v6" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="lbl">TORP 5</span>
+        </button>
+        <button class="weapon" data-weapon="mine" type="button">
+          <svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="lbl">MINE 6</span>
+        </button>
+      </div>
+      <button id="btnFire" type="button">FIRE</button>
+    </div>
+    <div id="hudDepth" aria-live="polite"><span>DEPTH</span><b>138 M</b></div>
     <div class="live-hdg plate" id="liveHeading">HDG 000 DEG</div>
     <div class="live-hdg plate" id="damageReadout" style="top: 96px">DAMAGE —</div>
-    <div class="area-alert plate" id="areaAlert" hidden>CONTACT ENTERING AREA</div>
     <aside class="console plate">
       <div class="console-main">
       <section class="panel">
@@ -742,30 +2123,15 @@
 
       <section class="panel">
         <div class="kicker">HELM</div>
-        <div class="helm-caps"><span>THROTTLE</span><span>PROP</span><span>DEPTH</span></div>
+        <div class="helm-caps"><span>PROP</span><span>DEPTH</span></div>
         <div class="helm-board">
-          <div class="lever sim-only" id="throttleLever" title="Throttle">
-            <div class="slot"></div>
-            <div class="handle" id="throttleHandle"></div>
-            <div class="lever-label">THR</div>
-          </div>
           <button class="hw-btn" id="btnProp" type="button">PROP ON</button>
           <div class="lever sim-only" id="depthLever" title="Depth">
             <div class="slot"></div>
             <div class="handle" id="depthHandle"></div>
             <div class="lever-label">DEP</div>
           </div>
-          <div class="rudder-track" id="rudderLever" title="Steering">
-            <div class="rudder-slot"></div>
-            <div class="rudder-handle" id="rudderHandle"></div>
-          </div>
         </div>
-        <div class="easy-throttle">
-          <button id="btnRev" type="button">REVERSE</button>
-          <button id="btnStop" type="button">STOP</button>
-          <button id="btnFwd" type="button">FORWARD</button>
-        </div>
-        <div class="hint" id="throttleReadout">SLOW  6 KT</div>
         <div class="sim-only">
           <div class="helm-order">
             <label class="hdg-order">HDG
@@ -780,13 +2146,11 @@
             <div class="lever-label">PLN</div>
           </div>
           <span class="hint" id="flapReadout">LEVEL</span>
-          <span class="hint" id="rudderReadout">RUDDER MIDSHIPS</span>
         </div>
       </section>
 
       <section class="panel">
         <div class="kicker">DEPTH MAP</div>
-        <canvas id="depthMap"></canvas>
         <div class="attack-only">
           <div id="contactList"></div>
           <label class="field sim-only">DEPTH
@@ -827,16 +2191,8 @@
         <button class="sonar-switch" id="btnSonarMode" type="button">ACTIVE</button>
         <button id="btnControlMode" class="mode-switch" type="button">FULL</button>
         <button class="hw-btn" id="btnIntercept">INTERCEPT</button>
-        <button id="btnRise" class="sim-only" type="button">RISE</button>
-        <button id="btnLevel" class="sim-only active" type="button">LEVEL</button>
-        <button id="btnDive" class="sim-only" type="button">DIVE</button>
       </div>
 
-      <div hidden>
-        <div class="lever" id="throttleLeverAtk"><div class="slot"></div><div class="handle" id="throttleHandleAtk"></div></div>
-        <div class="rudder-track" id="rudderLeverAtk"><div class="rudder-slot"></div><div class="rudder-handle" id="rudderHandleAtk"></div></div>
-        <span id="rudderReadoutAtk">RUDDER MIDSHIPS</span>
-      </div>
     </aside>
   </div>
 
@@ -848,18 +2204,19 @@
       { name: "STOP", kt: 0 },
       { name: "SLOW", kt: 6 },
       { name: "STD", kt: 12 },
-      { name: "FULL", kt: 18 },
+      { name: "FULL", kt: 25 },
     ];
 
     let view = "drive";
     let rangeKm = 8;
     let viewKm = 3.4;
-    function scopeScaleKm() { return Math.min(rangeKm, viewKm); }
+    function scopeScaleKm() { return Math.max(rangeKm, 0.8); }
     let heading = 0;
     let sweep = 0;
-    let throttleIdx = 2;
+    let throttleIdx = 1;
+    let stickKt = 0;
     let propOn = true;
-    let boatSpeed = 6;
+    let boatSpeed = 0;
     const profileSeen = new Map();
     let depth = 138;
     let orderedDepth = 138;
@@ -882,6 +2239,8 @@
     let pingSerial = 0;
     const sonarMark = new Map();
     const echoHeard = new Set();
+    const echoOut = new Set();
+    const echoWaves = [];
     let matchPhase = "briefing";
     var sound = { ctx: null, master: null, muted: false, engine: null, engineGain: null };
     let enemyNukeTimer = 0;
@@ -906,6 +2265,11 @@
     const TYPE_ORDER = ["recon", "attack", "repair", "mine", "balanced"];
     let torpCount = 5;
     let mineCount = 6;
+    let gunAmmo = 80;
+    let gunCool = 0;
+    let selectedWeapon = "torpedo";
+    const gunBursts = [];
+    const GUN_RANGE = 3.2;
     const seenInside = new Map();
     let areaPrimed = false;
     let areaAlert = null;
@@ -1020,16 +2384,43 @@
         c.height = Math.max(40, Math.floor(r.height * dpr));
       });
     }
+    const SCOPE_LEFT = ["#leftCol", "#stick", ".steer-label"];
+    const SCOPE_RIGHT = [".top-actions", ".dive-panel", "#btnHudProp", "#weaponPad", "#btnHoldLaunch", "#btnHudPing"];
+    let scopeBox = null;
+    let scopeBoxAt = 0;
+    function measureScopeBox() {
+      const w = innerWidth, h = innerHeight;
+      let left = 0, right = w;
+      if (document.body.classList.contains("match-live")) {
+        for (const sel of SCOPE_LEFT) {
+          const el = document.querySelector(sel);
+          if (!el || el.hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width && r.right < w * 0.5) left = Math.max(left, r.right);
+        }
+        for (const sel of SCOPE_RIGHT) {
+          const el = document.querySelector(sel);
+          if (!el || el.hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width && r.left > w * 0.5) right = Math.min(right, r.left);
+        }
+      }
+      scopeBox = { w, h, left, right };
+    }
     function scopeMetrics() {
       const w = innerWidth, h = innerHeight;
-      const top = document.querySelector(".topbar").getBoundingClientRect().bottom + 6;
-      const deckTop = document.querySelector(".console").getBoundingClientRect().top - 6;
-      const scopeH = Math.max(180, deckTop - top);
-      const panel = document.querySelector(".depth-panel");
-      const inset = panel ? panel.getBoundingClientRect().width + 8 : 0;
-      const cx = (w - inset) * 0.5;
-      const cy = top + scopeH * 0.5;
-      const radius = Math.min((w - inset) * 0.46, scopeH * 0.46);
+      const now = performance.now();
+      if (!scopeBox || scopeBox.w !== w || scopeBox.h !== h || now - scopeBoxAt > 500) {
+        measureScopeBox();
+        scopeBoxAt = now;
+      }
+      const gap = 12;
+      const labelPad = h < 520 ? 30 : 36;
+      const left = scopeBox.left + gap, right = scopeBox.right - gap;
+      const top = (h < 520 ? 22 : 30), bottom = h - 8;
+      const radius = Math.max(96, Math.min((right - left) / 2 - 30, (bottom - top) / 2 - labelPad / 2 - 4));
+      const cx = (left + right) / 2;
+      const cy = top + (bottom - top) / 2 + 6;
       return { w, h, cx, cy, radius };
     }
     function rayToEdge(cx, cy, ang, w, h) {
@@ -1062,7 +2453,7 @@
     }
     function depthBand(targetDepth, shotDepth) {
       if (targetDepth <= 8) return shotDepth <= 18;
-      return Math.abs(shotDepth - targetDepth) <= 28;
+      return Math.abs(shotDepth - targetDepth) <= 42;
     }
     function torpedoSpec(kind) {
       return kind === "dm2a4" ? TORP_DM2A4 : TORP_MK48;
@@ -1100,8 +2491,20 @@
       return { hit: false, reason: "TRACK", closest, time: maxT };
     }
 
+    const INK = {
+      bg: "#040807",
+      face: "#06100c",
+      line: "rgba(46, 232, 141, ",
+      text: "#8ff0bb",
+      dim: "#3f8a63",
+      own: "#2ee88d",
+      amber: "#f09a3e",
+      brass: "#d8b25e",
+      red: "#ff5a45",
+      font: "Consolas, ui-monospace, monospace",
+    };
     function drawRoom(w, h) {
-      ctx.fillStyle = "#0c120e";
+      ctx.fillStyle = INK.bg;
       ctx.fillRect(0, 0, w, h);
     }
 
@@ -1136,6 +2539,20 @@
       }
       return { x: randBetween(-2, 2), y: (yMin + yMax) / 2 };
     }
+    function randomEnemyAnchor(player) {
+      for (let i = 0; i < 70; i++) {
+        const x = randBetween(-(PATROL_X - 1.2), PATROL_X - 1.2);
+        const y = randBetween(1.3, ENEMY_SHORE_Y - 1.6);
+        if (!spawnClear(x, y)) continue;
+        const dist = Math.hypot(x - player.x, y - player.y);
+        if (dist < 5.4 || dist > 8.2) continue;
+        return { x, y };
+      }
+      return {
+        x: clamp(player.x + randBetween(-1.6, 1.6), -(PATROL_X - 1.2), PATROL_X - 1.2),
+        y: clamp(player.y + 6.6, 1.6, ENEMY_SHORE_Y - 1.8),
+      };
+    }
     function placeSpawns() {
       const taken = [];
       const friendlyMin = FRIENDLY_SHORE_Y + 1.3;
@@ -1146,20 +2563,22 @@
       own.x = ownSpot.x;
       own.y = ownSpot.y;
       taken.push(ownSpot);
-      const enemyAnchor = randomSpawn(enemyMin, enemyMax, [], 1.15);
+      const enemyAnchor = randomEnemyAnchor(ownSpot);
       for (const c of contacts) {
         const friendly = c.kind === "friendly";
         const anchor = friendly ? ownSpot : enemyAnchor;
+        const yMin = friendly ? friendlyMin : 1.1;
+        const yMax = friendly ? friendlyMax : ENEMY_SHORE_Y - 1.4;
         let spot = null;
         for (let i = 0; i < 36; i++) {
           const x = clamp(anchor.x + randBetween(-2.2, 2.2), -(PATROL_X - 0.9), PATROL_X - 0.9);
-          const y = clamp(anchor.y + randBetween(-1.1, 1.1), friendly ? friendlyMin : enemyMin, friendly ? friendlyMax : enemyMax);
+          const y = clamp(anchor.y + randBetween(-1.1, 1.1), yMin, yMax);
           if (!spawnClear(x, y)) continue;
           if (taken.some((p) => Math.hypot(p.x - x, p.y - y) < 0.7)) continue;
           spot = { x, y };
           break;
         }
-        if (!spot) spot = randomSpawn(friendly ? friendlyMin : enemyMin, friendly ? friendlyMax : enemyMax, taken, 0.7);
+        if (!spot) spot = randomSpawn(yMin, yMax, taken, 0.7);
         c.x = spot.x;
         c.y = spot.y;
         c.heading = friendly ? 0 : 180;
@@ -1224,17 +2643,18 @@
       }
       enemy.push([shoreEdge, ENEMY_SHORE_Y + 4], [-shoreEdge, ENEMY_SHORE_Y + 4]);
       friendly.push([-shoreEdge, FRIENDLY_SHORE_Y - 4], [shoreEdge, FRIENDLY_SHORE_Y - 4]);
+      ctx.lineWidth = 1;
       worldPoly(enemy, cx, cy, radius);
-      ctx.fillStyle = "rgba(92, 78, 48, .88)";
+      ctx.fillStyle = "rgba(92, 80, 56, .22)";
       ctx.fill();
-      ctx.strokeStyle = "#c4b07a";
+      ctx.strokeStyle = "rgba(176, 160, 120, .45)";
       ctx.stroke();
       worldPoly(friendly, cx, cy, radius);
-      ctx.fillStyle = "rgba(58, 74, 52, .9)";
+      ctx.fillStyle = "rgba(60, 76, 58, .24)";
       ctx.fill();
-      ctx.strokeStyle = "#9bb07a";
+      ctx.strokeStyle = "rgba(140, 160, 116, .45)";
       ctx.stroke();
-      ctx.fillStyle = "rgba(40, 62, 58, .55)";
+      ctx.fillStyle = "rgba(30, 48, 46, .45)";
       valleys.forEach((v) => {
         const p = worldToScope(v.x, v.y, radius);
         ctx.beginPath();
@@ -1244,8 +2664,8 @@
       rocks.forEach((r, i) => {
         const p = worldToScope(r.x, r.y, radius);
         const s = Math.max(10, (r.r / scopeScaleKm()) * radius * 0.7);
-        ctx.fillStyle = i % 2 ? "#5c6358" : "#6d6754";
-        ctx.strokeStyle = "#8d9378";
+        ctx.fillStyle = i % 2 ? "#3c423c" : "#46443a";
+        ctx.strokeStyle = "rgba(150, 150, 120, .35)";
         ctx.beginPath();
         ctx.moveTo(cx + p.x, cy + p.y - s);
         ctx.lineTo(cx + p.x + s * 0.9, cy + p.y - s * 0.15);
@@ -1257,29 +2677,31 @@
         ctx.stroke();
       });
       const home = worldToScope(HOME_BASE.x, HOME_BASE.y, radius);
-      ctx.fillStyle = "#7dcea0";
-      ctx.beginPath();
-      ctx.arc(cx + home.x, cy + home.y, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(140, 230, 170, .7)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx + home.x, cy + home.y, Math.max(8, (HOME_BASE.r / scopeScaleKm()) * radius), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#b7f0c4";
-      ctx.font = "10px Courier New, monospace";
+      const homeR = Math.max(6, (HOME_BASE.r / scopeScaleKm()) * radius);
+      ctx.font = "10px " + INK.font;
       ctx.textAlign = "left";
-      ctx.fillText("HOME", cx + home.x + 6, cy + home.y - 6);
-      ctx.fillStyle = "#9aab78";
-      ctx.font = "11px Courier New, monospace";
-      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      if (Math.hypot(home.x, home.y) > 40) {
+        ctx.strokeStyle = INK.line + ".35)";
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.arc(cx + home.x, cy + home.y, homeR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = INK.dim;
+        ctx.fillText("home", cx + home.x + homeR + 4, cy + home.y);
+      }
+      ctx.fillStyle = "rgba(176, 160, 120, .55)";
       const shore = worldToScope(0, ENEMY_SHORE_Y, radius);
-      ctx.fillText("ENEMY SHORELINE", Math.min(innerWidth - 150, Math.max(12, cx + shore.x - 40)), Math.max(58, cy + shore.y - 10));
-      ctx.fillText("(100 MILES)", Math.min(innerWidth - 120, Math.max(12, cx + shore.x - 28)), Math.max(72, cy + shore.y + 4));
+      if (Math.hypot(shore.x, shore.y) < radius - 30) {
+        ctx.fillText("enemy shore", cx + shore.x + 8, cy + shore.y - 8);
+      }
       const rockLabel = worldToScope(rocks[0].x, rocks[0].y, radius);
-      ctx.fillStyle = "#c9b56a";
-      ctx.fillText("UNDERWATER", cx + rockLabel.x - 28, cy + rockLabel.y - 18);
-      ctx.fillText("ROCKS", cx + rockLabel.x - 16, cy + rockLabel.y - 6);
+      if (Math.hypot(rockLabel.x, rockLabel.y) < radius - 30) {
+        ctx.fillStyle = "rgba(170, 160, 120, .5)";
+        ctx.textAlign = "center";
+        ctx.fillText("rocks", cx + rockLabel.x, cy + rockLabel.y - 20);
+      }
       if (sosSent) {
         const p = worldToScope(own.wreckX, own.wreckY, radius);
         ctx.strokeStyle = "#ff6a4a";
@@ -1287,7 +2709,7 @@
         ctx.arc(cx + p.x, cy + p.y, 10, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = "#ffb0a0";
-        ctx.font = "10px Courier New, monospace";
+        ctx.font = "10px Consolas, ui-monospace, monospace";
         ctx.fillText("SOS", cx + p.x + 12, cy + p.y - 8);
       }
     }
@@ -1326,7 +2748,7 @@
         own.downed = true;
         own.wreckX = own.x;
         own.wreckY = own.y;
-        throttleIdx = 1;
+        throttleIdx = 1; stickKt = 0;
         boatSpeed = 0;
         sosSent = false;
         document.getElementById("btnSos").hidden = true;
@@ -1336,7 +2758,7 @@
         own.downed = true;
         own.wreckX = own.x;
         own.wreckY = own.y;
-        throttleIdx = 1;
+        throttleIdx = 1; stickKt = 0;
         document.getElementById("btnSos").hidden = false;
         showResult(false, "SUBMARINE DOWN");
       }
@@ -1356,7 +2778,7 @@
           own.downed = true;
           own.wreckX = own.x;
           own.wreckY = own.y;
-          throttleIdx = 1;
+          throttleIdx = 1; stickKt = 0;
           boatSpeed = 0;
           sosSent = false;
           document.getElementById("btnSos").hidden = true;
@@ -1365,13 +2787,13 @@
           own.downed = true;
           own.wreckX = own.x;
           own.wreckY = own.y;
-          throttleIdx = 1;
+          throttleIdx = 1; stickKt = 0;
           document.getElementById("btnSos").hidden = false;
         }
       }
       if (hits >= 2 || own.sunk) {
         boatSpeed = 0;
-        throttleIdx = 1;
+        throttleIdx = 1; stickKt = 0;
       } else {
         boatSpeed *= 0.25;
       }
@@ -1423,7 +2845,7 @@
     function ownSpec() { return SUB_TYPES[own.subType] || SUB_TYPES.balanced; }
     function torpLoad() { return ownSpec().torps; }
     function mineLoad() { return ownSpec().mines; }
-    function sensorRange() { return sonarMode === "active" ? ownSpec().active : ownSpec().passive; }
+    function sensorRange() { return (sonarMode === "active" ? ownSpec().active : ownSpec().passive) * 1.45; }
     function contactSpec(c) { return SUB_TYPES[c.type] || SUB_TYPES.balanced; }
     function contactRange(c) { return Math.hypot(c.x - own.x, c.y - own.y); }
     const STEALTH_RANGE = 1.05;
@@ -1444,7 +2866,8 @@
     function sonarEchoStrength(c) {
       const range = relContact(c).range;
       if (range > rangeKm || range < 0.02) return 0;
-      let strength = 1.15 / (0.42 + range * range * 0.08);
+      const scaled = (range / Math.max(1, rangeKm)) * 9;
+      let strength = 1.15 / (0.42 + scaled * scaled * 0.08);
       strength *= acousticMask(c);
       if (c.propOn === false) strength *= 0.72;
       return strength;
@@ -1480,7 +2903,7 @@
       const spec = contactSpec(c);
       if (playerStealth()) return range <= STEALTH_RANGE ? "dot" : null;
       if (c.sonarMode === "active" && range <= spec.active) return "clear";
-      if (sonarMode === "active" && range <= spec.passive) return "medium";
+      if (pinging() && range <= spec.passive) return "medium";
       if (range <= ownHearRange()) return "noise";
       return null;
     }
@@ -1488,9 +2911,9 @@
       const range = Math.hypot(foe.x - bot.x, foe.y - bot.y);
       const spec = contactSpec(bot);
       if (foe.id === "OWN" && playerStealth()) return range <= STEALTH_RANGE ? "dot" : null;
-      if (bot.sonarMode === "active" && range <= spec.active) return "clear";
-      if (range <= spec.passive) return "medium";
-      if (range <= spec.passive + 1.6) return "noise";
+      if (bot.sonarMode === "active" && range <= spec.active * 1.45) return "clear";
+      if (range <= spec.passive * 1.45) return "medium";
+      if (range <= spec.passive * 1.45 + 2.2) return "noise";
       return null;
     }
     function pickBotTarget(bot) {
@@ -1512,7 +2935,11 @@
         const score = (picture ? 0 : 8) + dist + (foe.id === "OWN" ? -0.35 : 0);
         if (!best || score < best.score) best = { foe, score, picture, dist };
       }
-      return best && (best.picture || best.dist < 6.2) ? best.foe : null;
+      if (bot.kind === "hostile" && !own.sunk) {
+        const player = foes.find((foe) => foe.id === "OWN");
+        if (player) return player;
+      }
+      return best && (best.picture || best.dist < 12) ? best.foe : null;
     }
     function fireBotShot(ship, foe) {
       const dist = Math.hypot(foe.x - ship.x, foe.y - ship.y);
@@ -1525,7 +2952,7 @@
       if (ship.kind === "friendly") allyShots.push(shot);
       else enemyShots.push(shot);
       ship.torps -= 1;
-      ship.fireCool = 10 + Math.random() * 6;
+      ship.fireCool = ship.kind === "hostile" ? 12 + Math.random() * 4 : 10 + Math.random() * 6;
       noteLaunch(tube.x, tube.y);
       if (ship.kind === "hostile" && foe.id === "OWN") playSound("incoming");
     }
@@ -1538,7 +2965,6 @@
       el.textContent = "CONTACT ENTERING AREA · BRG " + String(rough).padStart(3, "0") + (sonarMode === "passive" ? " · PASSIVE" : "");
       document.body.classList.add("area-warn");
       playSound("alert");
-      showResult(false, "CONTACT ENTERING AREA");
     }
     function checkAreaEntry() {
       for (const c of contacts) {
@@ -1555,23 +2981,14 @@
     }
     function drawAreaWarning(cx, cy, radius) {
       if (!areaAlert) return;
-      const flash = 0.28 + 0.34 * Math.abs(Math.sin(areaAlert.age * 7));
-      const a0 = rad(areaAlert.rough - 18 - heading) - Math.PI / 2;
-      const a1 = rad(areaAlert.rough + 18 - heading) - Math.PI / 2;
-      ctx.fillStyle = "rgba(232, 168, 64, " + flash + ")";
+      const pulse = 0.35 + 0.35 * Math.abs(Math.sin(areaAlert.age * 2.4));
+      const a0 = rad(areaAlert.rough - 15 - heading) - Math.PI / 2;
+      const a1 = rad(areaAlert.rough + 15 - heading) - Math.PI / 2;
+      ctx.strokeStyle = "rgba(207, 154, 92, " + pulse + ")";
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, radius * 0.78, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 214, 120, .9)";
-      ctx.lineWidth = 2;
+      ctx.arc(cx, cy, radius - 4, a0, a1);
       ctx.stroke();
-      const mid = rad(areaAlert.rough - heading);
-      ctx.fillStyle = "#ffe0a0";
-      ctx.font = "11px Courier New, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("AREA", cx + Math.sin(mid) * radius * 0.52, cy - Math.cos(mid) * radius * 0.52);
     }
     function drawPatrol(cx, cy, radius) {
       const pts = [
@@ -1581,131 +2998,150 @@
         [-PATROL_X, ENEMY_SHORE_Y - 0.2],
       ];
       worldPoly(pts, cx, cy, radius);
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = "rgba(196, 176, 110, .55)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.setLineDash([7, 6]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 34, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(120, 150, 90, .55)";
-      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = "rgba(207, 154, 92, .4)";
+      ctx.lineWidth = 1;
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#c9b56a";
-      ctx.font = "11px Courier New, monospace";
-      ctx.textAlign = "left";
-      ctx.fillText("PATROL LIMIT", cx + radius + 18, cy - 8);
     }
 
+    function placeLabel(labels, x, y, lines) {
+      ctx.font = "11px " + INK.font;
+      const lw = Math.max(...lines.map((l) => ctx.measureText(l.text).width));
+      const lh = lines.length * 13;
+      const spots = [
+        [16, -lh - 2], [16, 4], [-16 - lw, -lh - 2], [-16 - lw, 4], [-lw / 2, -lh - 22], [-lw / 2, 22],
+        [28, -lh - 16], [28, 18], [-28 - lw, -lh - 16], [-28 - lw, 18], [-lw / 2, -lh - 38], [-lw / 2, 38],
+      ];
+      let pick = null;
+      for (const [ox, oy] of spots) {
+        const r = { x: x + ox, y: y + oy, w: lw, h: lh };
+        const hit = labels.some((o) => r.x < o.x + o.w + 4 && r.x + r.w + 4 > o.x && r.y < o.y + o.h + 3 && r.y + r.h + 3 > o.y);
+        if (!hit) { pick = r; break; }
+      }
+      if (!pick) pick = { x: x + spots[0][0], y: y + spots[0][1], w: lw, h: lh };
+      labels.push(pick);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      lines.forEach((l, i) => {
+        ctx.fillStyle = l.color;
+        ctx.fillText(l.text, pick.x, pick.y + i * 13);
+      });
+      ctx.textBaseline = "middle";
+    }
     function drawScope(cx, cy, radius, now) {
       const w = innerWidth, h = innerHeight;
-      ctx.fillStyle = "#050b12";
+      const labels = [];
+      ctx.fillStyle = INK.bg;
       ctx.fillRect(0, 0, w, h);
-      drawTerrain(cx, cy, radius);
-      drawPatrol(cx, cy, radius);
+      const active = sonarMode === "active";
+      const travel = rangeKm / SOUND_KMPS;
+      const ringKm = active ? Math.min(rangeKm, pingAge * SOUND_KMPS) : rangeKm;
+      const ringPx = Math.min(radius, (ringKm / scopeScaleKm()) * radius);
+      const reveal = active ? clamp(1 - (pingAge - travel) / 3.5, 0, 1) : 0.5;
 
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = INK.face;
+      ctx.fill();
       ctx.clip();
-      ctx.fillStyle = "rgba(6, 32, 22, 0.45)";
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = 0.16;
+      drawTerrain(cx, cy, radius);
+      ctx.globalAlpha = 1;
+      if (reveal > 0.01 && ringPx > 2) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringPx, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.globalAlpha = reveal * 0.84;
+        drawTerrain(cx, cy, radius);
+        ctx.restore();
+      }
+      drawPatrol(cx, cy, radius);
       drawAreaWarning(cx, cy, radius);
 
-      ctx.strokeStyle = "rgba(92, 220, 130, .55)";
-      ctx.fillStyle = "rgba(150, 230, 170, .9)";
-      ctx.font = "11px Courier New, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (let a = 0; a < 360; a += 15) {
+      for (let a = 0; a < 360; a += 10) {
         const ang = rad(a - heading);
-        const ix = cx + Math.sin(ang) * (radius - 12);
-        const iy = cy - Math.cos(ang) * (radius - 12);
+        const major = a % 30 === 0;
+        const inner = radius - (major ? 12 : 6);
+        ctx.strokeStyle = INK.line + (major ? ".8)" : ".4)");
+        ctx.lineWidth = major ? 1.5 : 1;
         ctx.beginPath();
-        ctx.moveTo(ix, iy);
+        ctx.moveTo(cx + Math.sin(ang) * inner, cy - Math.cos(ang) * inner);
         ctx.lineTo(cx + Math.sin(ang) * radius, cy - Math.cos(ang) * radius);
         ctx.stroke();
       }
+      ctx.strokeStyle = INK.line + ".22)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * i / 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.font = "10px " + INK.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 1; i <= 2; i++) {
+        const r = radius * i / 3;
+        const a = rad(135);
+        const lx = cx + Math.sin(a) * r, ly = cy - Math.cos(a) * r;
+        const txt = (scopeScaleKm() * i / 3).toFixed(1) + " km";
+        const tw = ctx.measureText(txt).width + 8;
+        ctx.fillStyle = INK.face;
+        ctx.fillRect(lx - tw / 2, ly - 7, tw, 14);
+        ctx.fillStyle = INK.dim;
+        ctx.fillText(txt, lx, ly);
+      }
+
+      if (active && sonarPhase === "ping" && ringKm < rangeKm) {
+        const fade = 1 - ringKm / Math.max(0.1, rangeKm);
+        if (ringPx > 4) {
+          const band = ctx.createRadialGradient(cx, cy, Math.max(0, ringPx - 36), cx, cy, ringPx);
+          band.addColorStop(0, "rgba(46, 232, 141, 0)");
+          band.addColorStop(1, "rgba(46, 232, 141, " + (0.05 + 0.13 * fade) + ")");
+          ctx.fillStyle = band;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringPx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = INK.line + (0.3 + 0.6 * fade) + ")";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringPx, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
-      ctx.fillStyle = "rgba(170, 230, 180, .85)";
-      ctx.font = "11px Courier New, monospace";
+
+      ctx.fillStyle = INK.dim;
+      ctx.font = (radius < 140 ? "10px " : "12px ") + INK.font;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (let a = 0; a < 360; a += 30) {
         const ang = rad(a - heading);
+        const rel = ((a - heading) % 360 + 360) % 360;
+        if (rel < 10 || rel > 350) continue;
         ctx.fillText(String(a).padStart(3, "0"), cx + Math.sin(ang) * (radius + 16), cy - Math.cos(ang) * (radius + 16));
       }
-      ctx.strokeStyle = "rgba(92, 220, 130, .85)";
+      ctx.strokeStyle = INK.own;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.stroke();
+
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.clip();
-      const onePx = (1 / scopeScaleKm()) * radius;
-      ctx.strokeStyle = "rgba(210,196,140,.7)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, onePx, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#e0c878";
-      ctx.font = "11px Courier New, monospace";
-      ctx.textAlign = "left";
-      ctx.fillText("1.0", cx + onePx + 4, cy - 4);
-      ctx.strokeStyle = "rgba(224,200,120,.8)";
-      ctx.beginPath();
-      ctx.moveTo(cx + onePx, cy - 6);
-      ctx.lineTo(cx + onePx, cy + 6);
-      ctx.stroke();
+      drawEchoWaves(cx, cy, radius, now);
+      drawObjectiveMarker(cx, cy, radius);
 
-      ctx.fillStyle = "rgba(186,206,130,.7)";
-      ctx.font = "10px Courier New, monospace";
-      for (let i = 1; i <= 4; i++) {
-        const km = (scopeScaleKm() * i / 4).toFixed(1);
-        ctx.strokeStyle = "rgba(92, 220, 130, .35)";
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius * i / 4, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(150, 230, 170, .85)";
-        ctx.fillText(km + " km", cx + 8, cy - radius * i / 4 - 8);
-      }
-
-      const sonarRangePx = radius * Math.min(1, rangeKm / scopeScaleKm());
-      ctx.setLineDash(sonarMode === "active" ? [5, 4] : []);
-      ctx.strokeStyle = sonarMode === "active" ? "rgba(120, 255, 160, .9)" : "rgba(120, 180, 140, .35)";
-      ctx.lineWidth = sonarMode === "active" ? 2 : 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, sonarRangePx, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(170, 240, 180, .9)";
-      ctx.font = "10px Courier New, monospace";
-      ctx.textAlign = "left";
-      ctx.fillText((sonarMode === "active" ? "ACTIVE SONAR " : "PASSIVE SONAR ") + rangeKm.toFixed(1) + " KM", cx - radius + 16, cy - radius + 22);
-      const sonarStatusEl = document.getElementById("sonarStatus");
-      if (sonarStatusEl) ctx.fillText(sonarStatusEl.textContent, cx - radius + 16, cy - radius + 36);
-
-      if (sonarMode === "active" && sonarPhase === "ping") {
-        const outKm = Math.min(rangeKm, sonarAge * SOUND_KMPS);
-        const ring = (outKm / scopeScaleKm()) * radius;
-        ctx.strokeStyle = "rgba(190, 255, 200, .82)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, Math.min(sonarRangePx, ring), 0, Math.PI * 2);
-        ctx.stroke();
-        const echoKm = Math.min(rangeKm, Math.max(0, (sonarAge * SOUND_KMPS) / 2));
-        if (sonarAge > 0.15) {
-          ctx.strokeStyle = "rgba(240, 220, 140, .45)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(cx, cy, Math.min(sonarRangePx, (echoKm / scopeScaleKm()) * radius), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-
+      labels.push({ x: cx - 14, y: cy - 30, w: 28, h: 60 });
+      const labelQueue = [];
+      const queueLabel = (x, y, lines) => {
+        labels.push({ x: x - 9, y: y - 13, w: 18, h: 26 });
+        labelQueue.push([x, y, lines]);
+      };
       for (const c of contacts) {
         const p = worldToScope(c.x, c.y, radius);
         const picture = playerPicture(c);
@@ -1721,13 +3157,10 @@
         if (!picture && !c.sinking) continue;
         if (picture === "medium") {
           drawMediumOutline(cx + p.x, cy + p.y, rad(c.heading - heading), c.id === selectedId);
-          ctx.fillStyle = c.id === selectedId ? "#ffb090" : "rgba(186, 220, 176, .82)";
-          ctx.font = "10px Courier New, monospace";
-          ctx.textAlign = "left";
-          ctx.fillText(c.id, cx + p.x + 18, cy + p.y - 10);
-          ctx.fillStyle = "rgba(160, 210, 170, .7)";
-          ctx.font = "9px Courier New, monospace";
-          ctx.fillText(depthBandLabel(c.depth), cx + p.x + 18, cy + p.y + 2);
+          queueLabel(cx + p.x, cy + p.y, [
+            { text: c.id, color: c.id === selectedId ? INK.red : c.kind === "hostile" ? INK.amber : INK.text },
+            { text: depthBandLabel(c.depth).toLowerCase(), color: INK.dim },
+          ]);
           if (c.id === selectedId && !c.sinking) drawLock(cx + p.x, cy + p.y);
           continue;
         }
@@ -1735,27 +3168,23 @@
           const rel = relContact(c);
           const ang = rad(rel.bearing - heading);
           const along = Math.min(radius - 18, radius * Math.min(1, rel.range / scopeScaleKm()));
-          ctx.strokeStyle = c.id === selectedId ? "rgba(255, 90, 70, .9)" : "rgba(140, 220, 160, .7)";
-          ctx.lineWidth = c.id === selectedId ? 2 : 1.4;
+          ctx.strokeStyle = c.id === selectedId ? "rgba(201, 90, 75, .8)" : INK.line + ".35)";
+          ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(cx, cy);
+          ctx.moveTo(cx + Math.sin(ang) * 30, cy - Math.cos(ang) * 30);
           ctx.lineTo(cx + Math.sin(ang) * radius, cy - Math.cos(ang) * radius);
           ctx.stroke();
           drawPassiveSmear(cx + Math.sin(ang) * along, cy - Math.cos(ang) * along, ang, c.id, now, c.id === selectedId);
-          ctx.fillStyle = c.id === selectedId ? "#ff8a70" : "rgba(170, 230, 180, .78)";
-          ctx.font = "10px Courier New, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(c.id, cx + Math.sin(ang) * (radius - 28), cy - Math.cos(ang) * (radius - 28));
-          ctx.fillStyle = "rgba(150, 220, 170, .72)";
-          ctx.font = "9px Courier New, monospace";
-          ctx.fillText(depthBandLabel(c.depth), cx + Math.sin(ang) * along + 16, cy - Math.cos(ang) * along + 4);
+          queueLabel(cx + Math.sin(ang) * (radius - 30), cy - Math.cos(ang) * (radius - 30), [
+            { text: c.id, color: c.id === selectedId ? INK.red : INK.text },
+          ]);
           continue;
         }
         const mark = sonarMark.get(c.id);
         if (!mark && !c.sinking) continue;
         const flashAge = mark ? now - mark.t : 9999;
-        const lit = flashAge < 900 ? 1 : 0.72;
-        const color = c.id === selectedId ? `rgba(232, 176, 64, ${lit})` : c.kind === "hostile" ? `rgba(214, 150, 64, ${lit})` : c.kind === "friendly" ? `rgba(90, 210, 120, ${lit})` : `rgba(120, 210, 140, ${lit})`;
+        const lit = c.sinking ? 0.9 : Math.max(0.28, 1 - flashAge / 6000);
+        const color = c.id === selectedId ? `rgba(255, 90, 69, ${lit})` : c.kind === "hostile" ? `rgba(240, 154, 62, ${lit})` : `rgba(46, 232, 141, ${lit * 0.8})`;
         const sink = c.sinking ? c.sinkAge : 0;
         ctx.save();
         ctx.translate(cx + p.x, cy + p.y + sink * 34);
@@ -1763,14 +3192,11 @@
         ctx.globalAlpha = c.sinking ? Math.max(0, 1 - sink / 3.2) : 1;
         ctx.fillStyle = color;
         if (c.hull === "sub") {
-          drawSubGlyph(ctx, 0.92, color, flashAge < 900 ? "#e8ffd0" : "rgba(190, 255, 200, .9)");
+          drawSubGlyph(ctx, 0.74, color, null);
         } else {
           ctx.beginPath();
-          ctx.moveTo(0, -14); ctx.lineTo(6, -4); ctx.lineTo(5, 12); ctx.lineTo(-5, 12); ctx.lineTo(-6, -4);
+          ctx.moveTo(0, -11); ctx.lineTo(5, -3); ctx.lineTo(4, 9); ctx.lineTo(-4, 9); ctx.lineTo(-5, -3);
           ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = flashAge < 900 ? "#e8ffd0" : "rgba(190, 255, 200, .9)";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
         }
         if (c.hits && c.hits.length) {
           ctx.fillStyle = "#ff5a4a";
@@ -1791,32 +3217,32 @@
           ctx.fillRect(4, 11, 4, 2);
         }
         ctx.restore();
-        if (mark && flashAge < 1400) {
-          ctx.strokeStyle = flashAge < 900 ? "#d8ffb0" : "rgba(180, 255, 170, .8)";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(cx + p.x - 20, cy + p.y - 26, 40, 52);
-        }
         if (c.id === selectedId && !c.sinking) drawLock(cx + p.x, cy + p.y);
-        if (!c.sinking) {
-          ctx.fillStyle = flashAge < 900 ? "#f4ffe0" : (c.id === selectedId ? "#ff5a4a" : color);
-          ctx.font = "10px Courier New, monospace";
-          ctx.textAlign = "left";
-          ctx.fillText(c.id, cx + p.x + 22, cy + p.y - 12);
-          if (mark) {
-            ctx.fillStyle = "#e7ffb8";
-            ctx.fillText(mark.range.toFixed(1) + " KM", cx + p.x + 22, cy + p.y + 2);
-            const liveRange = relContact(c).range;
-            if (liveRange <= rangeKm) {
-              ctx.fillStyle = flashAge < 900 ? "#d8ffb8" : "#9ee8a8";
-              ctx.fillText(Math.round(c.depth) + " m", cx + p.x + 22, cy + p.y + 14);
-            }
+        if (mark && flashAge < 2600 && !c.sinking && c.kind === "hostile") {
+          const back = Math.atan2(p.y, p.x);
+          const t = flashAge / 2600;
+          ctx.lineWidth = 1.5;
+          for (let k = 0; k < 2; k++) {
+            ctx.strokeStyle = "rgba(240, 154, 62, " + ((0.8 - k * 0.3) * (1 - t)) + ")";
+            ctx.beginPath();
+            ctx.arc(cx + p.x, cy + p.y, 13 + k * 7 + t * 10, back - 0.9, back + 0.9);
+            ctx.stroke();
           }
-          if (c.damageText) {
-            ctx.fillStyle = "#ffb0a0";
-            ctx.fillText(c.damageText, cx + p.x + 22, cy + p.y + (mark && relContact(c).range <= rangeKm ? 26 : 14));
+        }
+        if (!c.sinking) {
+          const hostile = c.kind === "hostile";
+          const fresh = !mark || flashAge < 6000;
+          if (hostile || c.id === selectedId) {
+            const lines = [{ text: c.id, color: c.id === selectedId ? INK.red : INK.amber }];
+            if (mark && fresh) lines.push({ text: mark.range.toFixed(1) + " km", color: "#f3e3c8" });
+            if (c.damageText) lines.push({ text: c.damageText.toLowerCase(), color: "#ff9d8c" });
+            queueLabel(cx + p.x, cy + p.y, lines);
+          } else {
+            labels.push({ x: cx + p.x - 9, y: cy + p.y - 13, w: 18, h: 26 });
           }
         }
       }
+      labelQueue.forEach(([x, y, lines]) => placeLabel(labels, x, y, lines));
 
       for (const m of mines) {
         if (!mineVisible(m)) continue;
@@ -1854,7 +3280,7 @@
         ctx.arc(cx + p.x, cy + p.y, 5.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "rgba(255, 220, 170," + fade + ")";
-        ctx.font = "11px Courier New, monospace";
+        ctx.font = "11px Consolas, ui-monospace, monospace";
         ctx.textAlign = "center";
         ctx.fillText("MINE BLAST", cx + p.x, cy + p.y - pulse - 6);
       }
@@ -1862,23 +3288,17 @@
       for (const ping of launchPings) {
         const p = worldToScope(ping.x, ping.y, radius);
         const fade = Math.max(0, 1 - ping.age / 7);
-        ctx.strokeStyle = `rgba(255, 214, 120, ${0.85 * fade})`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = `rgba(207, 154, 92, ${0.4 * fade})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(cx + p.x, cy + p.y, 6 + ping.age * 10, 0, Math.PI * 2);
+        ctx.arc(cx + p.x, cy + p.y, 6 + ping.age * 6, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = `rgba(255, 230, 160, ${fade})`;
-        ctx.beginPath();
-        ctx.arc(cx + p.x, cy + p.y, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = "9px Courier New, monospace";
-        ctx.fillText("LAUNCH", cx + p.x + 8, cy + p.y - 8);
       }
 
       for (const shot of enemyShots) {
         if (shot.trail.length > 1) {
-          ctx.strokeStyle = "rgba(220,120,90,.65)";
-          ctx.lineWidth = 1.3;
+          ctx.strokeStyle = "rgba(201,90,75,.45)";
+          ctx.lineWidth = 1;
           ctx.beginPath();
           shot.trail.forEach((pt, i) => {
             const tp = worldToScope(pt.x, pt.y, radius);
@@ -1889,12 +3309,12 @@
         }
         for (let i = 0; i < shot.trail.length; i++) {
           const tp = worldToScope(shot.trail[i].x, shot.trail[i].y, radius);
-          ctx.fillStyle = "rgba(220,120,90,.55)";
-          ctx.beginPath(); ctx.arc(cx + tp.x, cy + tp.y, 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(201,90,75,.35)";
+          ctx.beginPath(); ctx.arc(cx + tp.x, cy + tp.y, 1, 0, Math.PI * 2); ctx.fill();
         }
         const sp = worldToScope(shot.x, shot.y, radius);
-        ctx.fillStyle = "#ff8a70";
-        ctx.beginPath(); ctx.arc(cx + sp.x, cy + sp.y, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = INK.red;
+        ctx.beginPath(); ctx.arc(cx + sp.x, cy + sp.y, 3, 0, Math.PI * 2); ctx.fill();
       }
       for (const shot of allyShots) {
         const sp = worldToScope(shot.x, shot.y, radius);
@@ -1913,22 +3333,30 @@
       }
 
       for (const c of contacts) {
-        if (c.kind !== "friendly" || c.sinking) continue;
+        if (c.sinking) continue;
+        const hostile = c.kind === "hostile";
+        if (c.kind !== "friendly" && !hostile) continue;
         const rel = relContact(c);
+        if (hostile && !playerPicture(c)) continue;
         if (rel.range <= rangeKm && rel.range <= scopeScaleKm()) continue;
+        if (!hostile && rel.range > rangeKm) continue;
         const ang = rad(rel.bearing - heading);
-        const rim = radius - 9;
+        const rim = radius - 7;
         const dx = cx + Math.sin(ang) * rim;
         const dy = cy - Math.cos(ang) * rim;
-        ctx.fillStyle = "#62d47e";
+        ctx.fillStyle = hostile ? INK.amber : "rgba(150, 196, 165, .7)";
         ctx.beginPath();
-        ctx.arc(dx, dy, 4.6, 0, Math.PI * 2);
+        ctx.arc(dx, dy, hostile ? 3.6 : 3, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(190, 255, 200, .85)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        if (hostile) {
+          ctx.fillStyle = "rgba(207, 154, 92, .75)";
+          ctx.font = "10px " + INK.font;
+          ctx.textAlign = "center";
+          ctx.fillText(c.id, cx + Math.sin(ang) * (radius - 20), cy - Math.cos(ang) * (radius - 20));
+        }
       }
 
+      drawFireAngle(cx, cy, radius);
       drawOwnNoise(cx, cy, radius);
       if (terrainFlash) {
         const fade = Math.max(0, 1 - terrainFlash.age / 1.8);
@@ -1938,32 +3366,152 @@
         ctx.arc(cx, cy, 28 + terrainFlash.age * 22, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = "rgba(255, 176, 150," + fade + ")";
-        ctx.font = "11px Courier New, monospace";
+        ctx.font = "11px Consolas, ui-monospace, monospace";
         ctx.textAlign = "center";
         ctx.fillText(terrainFlash.text, cx, cy - 36);
       }
-      ctx.save(); ctx.translate(cx, cy);
-      drawSubGlyph(ctx, 1, terrainFlash ? "#ff8a70" : "#3dcc6a", null, true);
-      ctx.restore();
-      ctx.fillStyle = boatSpeed < -0.4 ? "#f0d27a" : "#b7f0c4";
-      ctx.font = "11px Courier New, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(boatSpeed < -0.4 ? "OWN BOAT  BACKING" : "OWN BOAT", cx, cy + 40);
-      ctx.fillText("(" + String(Math.round(heading)).padStart(3, "0") + "°)  " + Math.round(boatSpeed) + " KT", cx, cy + 52);
-      if (boatSpeed < -0.4) {
-        ctx.strokeStyle = "rgba(240, 210, 122, .9)";
-        ctx.lineWidth = 2;
+      const hdgText = String(Math.round(wrap(heading))).padStart(3, "0");
+      const wake = Math.min(1, Math.abs(boatSpeed) / 25);
+      if (wake > 0.05) {
+        const dir = boatSpeed >= 0 ? 1 : -1;
+        ctx.strokeStyle = INK.line + (0.1 + wake * 0.3) + ")";
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(cx, cy + 28);
-        ctx.lineTo(cx, cy + 36);
-        ctx.moveTo(cx - 5, cy + 32);
-        ctx.lineTo(cx, cy + 38);
-        ctx.lineTo(cx + 5, cy + 32);
+        ctx.moveTo(cx - 4, cy + dir * 18);
+        ctx.lineTo(cx - 9 - wake * 6, cy + dir * (22 + wake * 34));
+        ctx.moveTo(cx + 4, cy + dir * 18);
+        ctx.lineTo(cx + 9 + wake * 6, cy + dir * (22 + wake * 34));
         ctx.stroke();
       }
+      ctx.save(); ctx.translate(cx, cy);
+      drawSubGlyph(ctx, 0.92, terrainFlash ? INK.red : INK.own, null, false);
+      ctx.restore();
 
       drawTorpedoTrack(cx, cy, radius);
+      drawGunBursts(cx, cy, radius);
+      const vig = ctx.createRadialGradient(cx, cy, radius * 0.45, cx, cy, radius);
+      vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vig.addColorStop(1, "rgba(0, 0, 0, .45)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.restore();
+      ctx.strokeStyle = "rgba(216, 178, 94, .55)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 30);
+      ctx.lineTo(cx, cy - radius + 12);
+      ctx.stroke();
+      ctx.fillStyle = INK.brass;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - radius + 1);
+      ctx.lineTo(cx - 5, cy - radius - 8);
+      ctx.lineTo(cx + 5, cy - radius - 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = "12px " + INK.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("HDG " + hdgText + "°", cx, Math.max(12, cy - radius - 20));
+      const edge = ctx.createRadialGradient(innerWidth / 2, innerHeight / 2, Math.min(innerWidth, innerHeight) * 0.45, innerWidth / 2, innerHeight / 2, Math.hypot(innerWidth, innerHeight) * 0.6);
+      edge.addColorStop(0, "rgba(0, 0, 0, 0)");
+      edge.addColorStop(1, "rgba(0, 0, 0, .55)");
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, innerWidth, innerHeight);
+    }
+    function drawEchoWaves(cx, cy, radius, now) {
+      const scale = radius / scopeScaleKm();
+      for (let i = echoWaves.length - 1; i >= 0; i--) {
+        const w = echoWaves[i];
+        const km = Math.max(0, (now - w.born) / 1000) * SOUND_KMPS;
+        if (km > w.range * 1.08 + 0.2) { echoWaves.splice(i, 1); continue; }
+        const p = worldToScope(w.x, w.y, radius);
+        const r = km * scale;
+        const life = 1 - km / (w.range * 1.08 + 0.2);
+        const rgb = w.kind === "hostile" ? "240, 154, 62" : w.kind === "rock" ? "216, 178, 94" : w.kind === "faint" ? "170, 200, 185" : "46, 232, 141";
+        const a = (w.kind === "rock" ? 0.35 : w.kind === "faint" ? 0.22 : 0.5 + w.strength * 0.45) * life;
+        if (km < 0.25) {
+          ctx.fillStyle = `rgba(${rgb}, ${a})`;
+          ctx.beginPath();
+          ctx.arc(cx + p.x, cy + p.y, 4 + km * 12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = `rgba(${rgb}, ${a})`;
+        ctx.lineWidth = w.kind === "rock" ? 1 : 1.8;
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, Math.max(1, r), 0, Math.PI * 2);
+        ctx.stroke();
+        if (r > 10) {
+          ctx.strokeStyle = `rgba(${rgb}, ${a * 0.35})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx + p.x, cy + p.y, r - 7, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+    function drawObjectiveMarker(cx, cy, radius) {
+      if (matchPhase !== "live") return;
+      const toGo = shoreDistance() - NUKE_RANGE;
+      const a = rad(0 - heading);
+      const r = radius - 24;
+      const x = cx + Math.sin(a) * r, y = cy - Math.cos(a) * r;
+      const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 260);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.fillStyle = toGo > 0 ? `rgba(216, 178, 94, ${pulse})` : `rgba(255, 90, 69, ${pulse})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(8, 4);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(-8, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.font = "11px " + INK.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const lr = r - 20;
+      const txt = toGo > 0 ? "coast " + toGo.toFixed(1) + " km" : "LAUNCH";
+      const lx = cx + Math.sin(a) * lr, ly = cy - Math.cos(a) * lr;
+      const tw = ctx.measureText(txt).width + 10;
+      ctx.fillStyle = INK.face;
+      ctx.fillRect(lx - tw / 2, ly - 8, tw, 16);
+      ctx.fillStyle = toGo > 0 ? INK.brass : INK.red;
+      ctx.fillText(txt, lx, ly);
+    }
+    function fireHalfAngle() {
+      return torpedoSpec(playerTorpedoKind()).seekerDeg * 0.5;
+    }
+    function drawFireAngle(cx, cy, radius) {
+      const half = fireHalfAngle();
+      const len = Math.min(radius * 0.72, (torpedoSpec(playerTorpedoKind()).rangeKm / scopeScaleKm()) * radius);
+      const ready = matchPhase === "live" && !!nearestFireTarget();
+      ctx.save();
+      ctx.setLineDash(ready ? [6, 4] : [3, 6]);
+      ctx.strokeStyle = ready ? "rgba(255, 90, 69, .95)" : "rgba(216, 178, 94, .55)";
+      ctx.lineWidth = ready ? 1.6 : 1;
+      for (const sign of [-1, 1]) {
+        const a = rad(sign * half);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.sin(a) * 22, cy - Math.cos(a) * 22);
+        ctx.lineTo(cx + Math.sin(a) * len, cy - Math.cos(a) * len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function drawGunBursts(cx, cy, radius) {
+      for (const burst of gunBursts) {
+        const a = worldToScope(burst.x, burst.y, radius);
+        const b = worldToScope(burst.tx, burst.ty, radius);
+        const fade = Math.max(0, 1 - burst.age / 0.45);
+        ctx.strokeStyle = "rgba(255, 214, 120," + (0.9 * fade) + ")";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + a.x, cy + a.y);
+        ctx.lineTo(cx + b.x, cy + b.y);
+        ctx.stroke();
+      }
     }
 
     function drawTorpedoTrack(cx, cy, radius) {
@@ -2109,21 +3657,17 @@
     }
 
     function drawLock(x, y) {
-      const s = 24;
-      const arm = 7;
+      const s = 16;
+      const arm = 5;
       ctx.save();
-      ctx.strokeStyle = "#ff3b30";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = INK.red;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(x - s, y - s + arm); ctx.lineTo(x - s, y - s); ctx.lineTo(x - s + arm, y - s);
       ctx.moveTo(x + s - arm, y - s); ctx.lineTo(x + s, y - s); ctx.lineTo(x + s, y - s + arm);
       ctx.moveTo(x - s, y + s - arm); ctx.lineTo(x - s, y + s); ctx.lineTo(x - s + arm, y + s);
       ctx.moveTo(x + s - arm, y + s); ctx.lineTo(x + s, y + s); ctx.lineTo(x + s, y + s - arm);
       ctx.stroke();
-      ctx.fillStyle = "#ff3b30";
-      ctx.beginPath();
-      ctx.arc(x, y, 2.6, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
     }
 
@@ -2157,7 +3701,7 @@
         g.stroke();
       }
       g.fillStyle = "#d7f5c8";
-      g.font = "7px Courier New, monospace";
+      g.font = "7px Consolas, ui-monospace, monospace";
       g.textAlign = "center";
       g.textBaseline = "middle";
       ticks.forEach((tick) => {
@@ -2174,10 +3718,10 @@
       g.fillStyle = "#e8c45a";
       g.beginPath(); g.arc(cx, cy, 2.6, 0, Math.PI * 2); g.fill();
       g.fillStyle = "#8fdf9a";
-      g.font = "7px Courier New, monospace";
+      g.font = "7px Consolas, ui-monospace, monospace";
       g.fillText(label, cx, cy + 12);
       g.fillStyle = "#e7ffd2";
-      g.font = "8px Courier New, monospace";
+      g.font = "8px Consolas, ui-monospace, monospace";
       g.fillText(valueText, cx, cy + 22);
       g.textBaseline = "alphabetic";
     }
@@ -2193,6 +3737,38 @@
       return { course, shotDepth, hit };
     }
 
+    function fireOffset(c) {
+      return ((relContact(c).bearing - heading + 540) % 360) - 180;
+    }
+    function inFireArc(c) {
+      return Math.abs(fireOffset(c)) <= fireHalfAngle();
+    }
+    function nearestFireTarget() {
+      let best = null;
+      let bestScore = Infinity;
+      for (const c of contacts) {
+        if (c.kind !== "hostile" || c.sinking) continue;
+        const rel = relContact(c);
+        if (rel.range > rangeKm || !inFireArc(c)) continue;
+        const marked = !!(playerPicture(c) || sonarMark.has(c.id));
+        const score = rel.range + (marked ? 0 : 4);
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      return best;
+    }
+    function nearestOutsideArc() {
+      let best = null;
+      for (const c of contacts) {
+        if (c.kind !== "hostile" || c.sinking || inFireArc(c)) continue;
+        const range = relContact(c).range;
+        if (range > rangeKm) continue;
+        if (!best || range < best.range) best = { c, range };
+      }
+      return best && best.c;
+    }
     function toggleLock(id) {
       selectedId = !id || selectedId === id ? null : id;
       if (!selectedId) {
@@ -2206,20 +3782,23 @@
       }
     }
 
-    function showResult(hit, text) {
-      const el = document.getElementById("resultBanner");
-      el.textContent = text;
-      el.className = "result plate show " + (hit ? "hit" : "miss");
-      bannerTimer = 3.2;
+    function showResult(ok, text) {
+      const note = document.getElementById("helmNote");
+      if (!note || !text) return;
+      note.hidden = false;
+      note.textContent = text;
+      clearTimeout(showResult.timer);
+      showResult.timer = setTimeout(() => { note.hidden = true; }, 2200);
     }
 
     function setView(next) {
       view = next;
-      document.body.className = (next === "drive" ? "view-drive" : "view-attack") + (controlMode === "easy" ? " mode-easy" : " mode-full");
+      document.body.className = (next === "drive" ? "view-drive" : "view-attack") + (controlMode === "easy" ? " mode-easy" : " mode-full") + (matchPhase === "live" ? " match-live" : "") + " scope-hud";
       document.getElementById("btnDrive").classList.toggle("active", next === "drive");
       document.getElementById("btnAttack").classList.toggle("active", next === "attack");
       document.getElementById("viewLabel").textContent = next === "drive" ? "AWAITING ORDERS, CAPTAIN!" : "FIRE CONTROL, CAPTAIN!";
       resize();
+      placeCombatPads();
     }
 
     function leverPos(handle, t) {
@@ -2256,29 +3835,6 @@
       wheelAngle = rudderOrder * 72;
     }
 
-    function bindRudderTrack(id) {
-      const track = document.getElementById(id);
-      const apply = (clientX) => {
-        const rect = track.getBoundingClientRect();
-        setRudder(((clientX - rect.left) / rect.width) * 2 - 1);
-      };
-      track.addEventListener("pointerdown", (e) => {
-        track.setPointerCapture(e.pointerId);
-        apply(e.clientX);
-      });
-      track.addEventListener("pointermove", (e) => {
-        if (track.hasPointerCapture(e.pointerId)) apply(e.clientX);
-      });
-    }
-
-    function placeRudderHandle(trackId, handleId) {
-      const track = document.getElementById(trackId);
-      const handle = document.getElementById(handleId);
-      const width = track.getBoundingClientRect().width;
-      if (width < 8) return;
-      handle.style.left = (12 + ((rudderOrder + 1) / 2) * Math.max(8, width - 24)) + "px";
-    }
-
     function drawDepthMap() {
       const c = document.getElementById("depthMap");
       if (!c) return;
@@ -2294,13 +3850,12 @@
       const w = c.width / dpr, h = c.height / dpr;
       if (w < 8 || h < 8) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const top = 14, bottom = h - 8, left = 16, right = w - 6;
+      const top = 16, bottom = h - 6, left = 8, right = w - 6;
       const depthMax = 400;
-      g.fillStyle = "#0a1820";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = "#123044";
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = "#0e1c1f";
       g.fillRect(left, top, right - left, bottom - top);
-      const spanKm = Math.max(rangeKm, 0.8);
+      const spanKm = Math.max(scopeScaleKm(), 0.8);
       const yOf = (d) => top + (clamp(d, 0, depthMax) / depthMax) * (bottom - top);
       const alongOf = (wx, wy) => (wx - own.x) * Math.sin(rad(heading)) + (wy - own.y) * Math.cos(rad(heading));
       const crossOf = (wx, wy) => (wx - own.x) * Math.cos(rad(heading)) - (wy - own.y) * Math.sin(rad(heading));
@@ -2309,21 +3864,15 @@
         x: own.x + Math.sin(rad(heading)) * along,
         y: own.y + Math.cos(rad(heading)) * along,
       });
-      g.fillStyle = "#1d6f8a";
-      g.fillRect(left, yOf(0), right - left, 3);
-      g.fillStyle = "#b7f0c4";
-      g.font = "8px Courier New, monospace";
+      g.fillStyle = "rgba(120, 170, 180, .5)";
+      g.fillRect(left, yOf(0), right - left, 1);
+      g.fillStyle = INK.dim;
+      g.font = "9px " + INK.font;
       g.textAlign = "left";
-      g.fillText("SURFACE", left + 2, 10);
-      g.strokeStyle = "rgba(150, 210, 230, .55)";
-      g.setLineDash([3, 3]);
-      g.beginPath();
-      g.moveTo(left, yOf(THERMOCLINE_M));
-      g.lineTo(right, yOf(THERMOCLINE_M));
-      g.stroke();
-      g.setLineDash([]);
-      g.fillStyle = "rgba(170, 220, 235, .8)";
-      g.fillText("LAYER " + THERMOCLINE_M + "m", left + 48, yOf(THERMOCLINE_M) - 2);
+      g.fillText("aft", left, 10);
+      g.textAlign = "right";
+      g.fillText("ahead " + spanKm.toFixed(1) + " km", right, 10);
+      g.textAlign = "left";
       g.beginPath();
       for (let i = 0; i <= 32; i++) {
         const along = -spanKm + (i / 32) * spanKm * 2;
@@ -2334,13 +3883,14 @@
       }
       g.lineTo(right, bottom);
       g.closePath();
-      g.fillStyle = "#3a3424";
+      g.fillStyle = "#3d3426";
       g.fill();
-      g.strokeStyle = "#c4b07a";
+      g.strokeStyle = "rgba(176, 150, 104, .6)";
+      g.lineWidth = 1;
       g.stroke();
       const bedHere = seabedAt(own.x, own.y);
-      g.fillStyle = "rgba(180, 220, 190, .7)";
-      g.fillText("SEABED " + Math.round(bedHere) + " M", left + 2, Math.min(bottom - 2, yOf(bedHere) - 3));
+      g.fillStyle = "rgba(190, 166, 120, .8)";
+      g.fillText("bottom " + Math.round(bedHere) + " m", left + 2, Math.min(bottom - 2, yOf(bedHere) - 4));
 
       rocks.forEach((r) => {
         if (Math.abs(crossOf(r.x, r.y)) > r.r * 3.4) return;
@@ -2364,13 +3914,13 @@
         g.globalAlpha = alpha;
         g.fillStyle = color;
         g.beginPath();
-        g.ellipse(x, y, 7, 3.2, 0, 0, Math.PI * 2);
+        g.ellipse(x, y, 6, 2.6, 0, 0, Math.PI * 2);
         g.fill();
-        g.font = "8px Courier New, monospace";
+        g.font = "9px " + INK.font;
         g.fillText(label, Math.min(x + 8, right - 28), y - 4);
         g.globalAlpha = 1;
       }
-      mark(xOfAlong(0), yOf(depth), "#3dcc6a", (boatSpeed < -0.4 ? "OWN REV " : "OWN ") + Math.round(depth) + "m", 1);
+      mark(xOfAlong(0), yOf(depth), INK.own, "", 1);
       for (const ct of contacts) {
         if (ct.sinking) continue;
         const rel = relContact(ct);
@@ -2379,12 +3929,7 @@
         profileSeen.set(ct.id, detected ? 1 : 0);
         if (!detected) continue;
         const along = alongOf(ct.x, ct.y);
-        mark(xOfAlong(along), yOf(ct.depth), friendly ? "#62d47e" : "#e0a15a", ct.id + " " + Math.round(ct.depth) + "m", 1);
-      }
-      const homeRange = Math.hypot(HOME_BASE.x - own.x, HOME_BASE.y - own.y);
-      if (homeRange <= rangeKm) {
-        const homeAlong = alongOf(HOME_BASE.x, HOME_BASE.y);
-        if (Math.abs(homeAlong) <= spanKm) mark(xOfAlong(homeAlong), yOf(12), "#7dcea0", "HOME", 1);
+        mark(xOfAlong(along), yOf(ct.depth), friendly ? "rgba(150, 196, 165, .8)" : INK.amber, friendly ? "" : ct.id, 1);
       }
       function torpPath(points, color) {
         if (!points || points.length < 2) return;
@@ -2463,7 +4008,7 @@
       g.strokeStyle = "#6d8aa0";
       g.beginPath(); g.moveTo(0, 18); g.lineTo(w, 18); g.stroke();
       g.fillStyle = "#31404c";
-      g.font = "9px Courier New, monospace";
+      g.font = "9px Consolas, ui-monospace, monospace";
       g.textAlign = "right";
       g.fillText("SURFACE", w - 6, 12);
       g.textAlign = "left";
@@ -2523,7 +4068,7 @@
         g.setLineDash([]);
       }
       g.fillStyle = "#31404c";
-      g.font = "9px Courier New, monospace";
+      g.font = "9px Consolas, ui-monospace, monospace";
       g.fillText(Math.round(depth) + "m", 4, 12);
 
       const lead = ownShots[0];
@@ -2554,7 +4099,7 @@
         contactListKey = key;
         document.getElementById("contactList").innerHTML = visible.map(({ c, rel }) => `
           <button class="contact ${c.id === selectedId ? "active" : ""}" data-id="${c.id}">
-            <span>${c.id} · ${c.label}<small>${(SUB_TYPES[c.type] && SUB_TYPES[c.type].name) || c.hull} · ${c.speed} kt${playerPicture(c) === "clear" ? " · " + Math.round(c.depth) + " m" : playerPicture(c) ? " · " + depthBandLabel(c.depth) : ""}</small></span>
+            <span>${c.id} · ${c.label}<small>${(SUB_TYPES[c.type] && SUB_TYPES[c.type].name) || c.hull} · ${Math.round(c.speed)} kt${playerPicture(c) === "clear" ? " · " + Math.round(c.depth) + " m" : playerPicture(c) ? " · " + depthBandLabel(c.depth) : ""}</small></span>
             <span class="rng">${rel.range.toFixed(1)} km</span>
           </button>`).join("");
         document.querySelectorAll(".contact").forEach((btn) => {
@@ -2664,6 +4209,14 @@
       const mineBtn = document.getElementById("btnMine");
       mineBtn.disabled = mineCount <= 0 || own.downed;
       mineBtn.textContent = mineCount <= 0 ? "NO MINES" : "LAY MINE";
+      const torpLabel = document.querySelector('[data-weapon="torpedo"] .lbl');
+      const mineLabel = document.querySelector('[data-weapon="mine"] .lbl');
+      if (torpLabel) torpLabel.textContent = "TORP " + torpCount;
+      if (mineLabel) mineLabel.textContent = "MINE " + mineCount;
+      const selectLbl = document.getElementById("weaponSelectLbl");
+      if (selectLbl) selectLbl.textContent = selectedWeapon === "mine" ? "MINE " + mineCount : "TORP " + torpCount;
+      const fire = document.getElementById("btnFire");
+      if (fire) fire.disabled = !!own.downed || !!own.sunk;
     }
     function reloadAmmo() {
       torpCount = torpLoad();
@@ -2691,7 +4244,7 @@
         tube: stern ? "stern" : "bow",
       };
     }
-    function launchAt(target, course, shotDepth, spread) {
+    function launchAt(target, course, shotDepth) {
       if (!target || ownShots.length) return;
       if (torpCount <= 0) {
         showResult(false, "NO TORPEDOES");
@@ -2699,17 +4252,13 @@
         return;
       }
       const kind = playerTorpedoKind();
-      const want = spread === false ? 1 : Math.min(3, torpCount);
-      const offsets = want === 1 ? [0] : want === 2 ? [-2.4, 2.4] : [-3.2, 0, 3.2];
       const tube = tubePoint(own.x, own.y, heading, course);
-      for (const offset of offsets) {
-        torpCount -= 1;
-        const shot = makeShot({ x: tube.x, y: tube.y, depth }, wrap(course + offset), shotDepth, kind, target.id, "OWN");
-        shot.tube = tube.tube;
-        shot.side = "own";
-        shot.salvo = offsets.length === 1 ? 1 : ownShots.length;
-        ownShots.push(shot);
-      }
+      torpCount -= 1;
+      const shot = makeShot({ x: tube.x, y: tube.y, depth }, course, shotDepth, kind, target.id, "OWN");
+      shot.tube = tube.tube;
+      shot.side = "own";
+      shot.salvo = 1;
+      ownShots.push(shot);
       updateAmmo();
       torpedo = ownShots[0];
       trail = torpedo.trail;
@@ -2717,7 +4266,7 @@
       noteLaunch(tube.x, tube.y);
       playSound("launch");
       document.getElementById("lampTube").classList.add("warn");
-      showResult(true, (want > 1 ? "SPREAD AWAY  " : "TUBE AWAY  ") + tube.tube.toUpperCase() + "  " + target.id + "  " + torpedoSpec(kind).name);
+      showResult(true, "TUBE AWAY  " + tube.tube.toUpperCase() + "  " + target.id + "  " + torpedoSpec(kind).name);
     }
 
     function fireDemoShot() {
@@ -2731,7 +4280,7 @@
       rudderOrder = 0;
       document.getElementById("torpDepth").value = String(target.depth <= 8 ? 12 : Math.round(target.depth));
       contactListKey = "";
-      launchAt(target, course, shotDepthValue(), false);
+      launchAt(target, course, shotDepthValue());
     }
 
     function playDemo() {
@@ -2746,56 +4295,73 @@
       fireDemoShot();
     }
 
+    function pinging() { return sonarMode === "active" && sonarPhase === "ping"; }
     function ownNoiseKt() {
       if (own.sunk || own.downed) return 0;
       if (playerStealth()) return 0.15;
       let n = Math.abs(boatSpeed) * (propOn ? 1 : 0.22);
-      if (sonarMode === "active") n += propOn ? 14 : 10;
+      if (pinging()) n += propOn ? 14 : 10;
       return n;
     }
     function ownHearRange() {
       if (own.sunk || own.downed) return 0.4;
       if (playerStealth()) return STEALTH_RANGE;
-      if (sonarMode === "active") return propOn ? 6.4 : 4.6;
+      if (pinging()) return propOn ? 6.4 : 4.6;
       return propOn ? 2.4 + Math.abs(boatSpeed) * 0.08 : 1.15;
     }
     function drawOwnNoise(cx, cy, radius) {
       const hear = ownHearRange();
       const px = radius * clamp(hear / 6.6, playerStealth() ? 0.04 : 0.16, 0.92);
       ctx.save();
-      ctx.setLineDash(sonarMode === "active" ? [4, 3] : [2, 5]);
-      ctx.strokeStyle = sonarMode === "active" ? "rgba(255, 186, 84, .9)" : propOn ? "rgba(140, 220, 160, .42)" : "rgba(140, 220, 160, .2)";
-      ctx.lineWidth = sonarMode === "active" ? 2 : 1.2;
+      ctx.setLineDash([1, 5]);
+      ctx.strokeStyle = sonarMode === "active" ? "rgba(207, 154, 92, .4)" : INK.line + (propOn ? ".28)" : ".14)");
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, px, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = sonarMode === "active" ? "#ffd089" : "rgba(170, 230, 180, .75)";
-      ctx.font = "9px Courier New, monospace";
-      ctx.textAlign = "left";
-      ctx.fillText(playerStealth() ? "QUIET" : sonarMode === "active" ? "NOISE LOUD" : propOn ? "NOISE" : "NOISE LOW", cx + px * 0.62, cy - px * 0.62);
       ctx.restore();
     }
     function setProp(on) {
       propOn = on;
+      const label = propOn ? "PROP ON" : "PROP OFF";
       const btn = document.getElementById("btnProp");
-      btn.textContent = propOn ? "PROP ON" : "PROP OFF";
-      btn.classList.toggle("cut", !propOn);
+      if (btn) {
+        btn.textContent = label;
+        btn.classList.toggle("cut", !propOn);
+      }
+      const hud = document.getElementById("btnHudProp");
+      if (hud) {
+        hud.textContent = label;
+        hud.classList.toggle("cut", !propOn);
+      }
+      const menu = document.getElementById("menuProp");
+      if (menu) menu.textContent = label;
     }
 
     function step(dt) {
-      const ordered = (own.downed || own.sunk || own.immobilized || !propOn) ? 0 : THROTTLE[throttleIdx].kt;
-      const accel = propOn && !own.immobilized ? 10 : 2.4;
+      if (gunCool > 0) gunCool -= dt;
+      for (let i = gunBursts.length - 1; i >= 0; i--) {
+        gunBursts[i].age += dt;
+        if (gunBursts[i].age > 0.45) gunBursts.splice(i, 1);
+      }
+      const ordered = (own.downed || own.sunk || own.immobilized || !propOn) ? 0 : stickKt;
+      const driving = ordered !== 0 && (Math.sign(ordered) !== Math.sign(boatSpeed) || Math.abs(ordered) > Math.abs(boatSpeed));
+      const reversing = ordered !== 0 && boatSpeed !== 0 && Math.sign(ordered) !== Math.sign(boatSpeed);
+      let accel;
+      if (reversing) accel = 4;
+      else if (driving) accel = 3.4 + Math.abs(boatSpeed) * 0.06;
+      else accel = 1.6 + Math.abs(boatSpeed) * 0.09;
       boatSpeed += clamp(ordered - boatSpeed, -accel * dt, accel * dt);
-      if (Math.abs(boatSpeed) < 0.05 && ordered === 0) boatSpeed = 0;
+      if (Math.abs(boatSpeed) < 0.08 && ordered === 0) boatSpeed = 0;
       const speed = boatSpeed;
       const nx = own.x + Math.sin(rad(heading)) * (speed / 3600) * dt * SHIP_MOVE;
       const ny = own.y + Math.cos(rad(heading)) * (speed / 3600) * dt * SHIP_MOVE;
       own.x = nx;
       own.y = ny;
       resolveTerrain(dt);
-      if (own.x > PATROL_X) { own.x = PATROL_X; boundaryWarn = 2.4; throttleIdx = Math.min(throttleIdx, 2); }
-      if (own.x < -PATROL_X) { own.x = -PATROL_X; boundaryWarn = 2.4; throttleIdx = Math.min(throttleIdx, 2); }
+      if (own.x > PATROL_X) { own.x = PATROL_X; boundaryWarn = 2.4; stickKt = Math.min(stickKt, 6); }
+      if (own.x < -PATROL_X) { own.x = -PATROL_X; boundaryWarn = 2.4; stickKt = Math.min(stickKt, 6); }
       const atHome = !own.sunk && Math.hypot(own.x - HOME_BASE.x, own.y - HOME_BASE.y) <= HOME_BASE.r;
       if (atHome && !homeInside) {
         reloadAmmo();
@@ -2804,12 +4370,9 @@
       homeInside = atHome;
       if (Math.abs(own.x) > PATROL_X - 0.55 || own.y > ENEMY_SHORE_Y - 0.7 || own.y < FRIENDLY_SHORE_Y + 0.7) boundaryWarn = Math.max(boundaryWarn, 0.4);
 
-      if (controlMode === "easy") {
-        orderedDepth = 120;
-        planes = 0;
-      }
+      if (Math.abs(orderedDepth - depth) < 3) planes = 0;
       const dive = (orderedDepth - depth);
-      const rate = clamp(dive * 0.55, -14, 14) + planes * 10;
+      const rate = clamp(dive * 0.7, -16, 16) + planes * 8;
       depthRate = rate;
       depth = clamp(depth + rate * dt, 20, 400);
       resolveTerrain(0);
@@ -2844,11 +4407,11 @@
           wheelAngle = rudderOrder * 72;
         }
       }
-      rudder += (rudderOrder - rudder) * Math.min(1, dt * 2.1);
+      rudder += (rudderOrder - rudder) * Math.min(1, dt * 4);
       const speedAbs = Math.abs(speed);
-      const maxYaw = speedAbs < 0.35 ? 0.35 : (1.6 + speedAbs * 0.95);
+      const maxYaw = 9 + Math.min(speedAbs, 18) * 0.85;
       const targetYaw = rudder * maxYaw;
-      yawRate += (targetYaw - yawRate) * Math.min(1, dt * 0.85);
+      yawRate += (targetYaw - yawRate) * Math.min(1, dt * 2.2);
       heading = wrap(heading + yawRate * dt);
 
       for (const c of contacts) {
@@ -2862,12 +4425,16 @@
         if (c.sonarTimer <= 0) {
           c.sonarMode = c.sonarMode === "active" ? "passive" : "active";
           c.sonarTimer = c.sonarMode === "active" ? 6 + Math.random() * 3 : 8 + Math.random() * 5;
-          if (c.kind !== "friendly" && quietType(c.type) && c.sonarMode === "passive") c.propOn = Math.random() < 0.45 ? false : true;
+          if (c.kind !== "friendly" && c.kind !== "hostile" && quietType(c.type) && c.sonarMode === "passive") c.propOn = Math.random() < 0.45 ? false : true;
           else c.propOn = true;
           contactListKey = "";
         }
+        if (c.kind === "hostile") c.propOn = true;
         if (c.propOn === false) c.speed = Math.max(0, c.speed - 3.2 * dt);
-        else if (c.speed < 4) c.speed = Math.min(8, c.speed + 2.4 * dt);
+        else if (c.kind === "hostile") {
+          const cruise = c.type === "attack" ? 11 : c.type === "balanced" ? 9 : 8;
+          if (c.speed < cruise) c.speed = Math.min(cruise, c.speed + 3.4 * dt);
+        } else if (c.speed < 4) c.speed = Math.min(8, c.speed + 2.4 * dt);
         if (c.fireCool == null) c.fireCool = 8;
         if (c.torps == null) c.torps = contactSpec(c).torps;
         c.fireCool -= dt;
@@ -2878,18 +4445,17 @@
           if (foe) {
             const dist = Math.hypot(foe.x - c.x, foe.y - c.y);
             const picture = botPicture(c, foe);
-            if (picture && dist > 0.2) {
-              const want = wrap(deg(Math.atan2(foe.x - c.x, foe.y - c.y)));
-              const rate = (picture === "clear" ? 28 : picture === "medium" ? 16 : 10) * dt;
+            const want = wrap(deg(Math.atan2(foe.x - c.x, foe.y - c.y)));
+            if (c.kind === "hostile" || picture) {
+              const rate = (c.kind === "hostile" ? (picture === "clear" ? 32 : 22) : picture === "clear" ? 28 : picture === "medium" ? 16 : 10) * dt;
               c.heading = wrap(c.heading + clamp(angleDelta(c.heading, want), -rate, rate));
-            } else if (c.kind === "hostile") {
-              const want = c.type === "attack" || c.type === "balanced" ? 180 : 180;
-              c.heading = wrap(c.heading + clamp(angleDelta(c.heading, want), -10 * dt, 10 * dt));
             } else {
               c.heading = wrap(c.heading + clamp(angleDelta(c.heading, 0), -10 * dt, 10 * dt));
             }
-            const aimOff = Math.abs(angleDelta(c.heading, wrap(deg(Math.atan2(foe.x - c.x, foe.y - c.y)))));
-            if (picture && picture !== "noise" && dist < 2.7 && dist > 0.28 && aimOff < 32 && c.fireCool <= 0 && c.torps > 0) {
+            const aimOff = Math.abs(angleDelta(c.heading, want));
+            const fireRange = c.kind === "hostile" ? 4.2 : 3.2;
+            const canFire = c.kind === "hostile" ? dist < fireRange : (picture && picture !== "noise" && dist < fireRange);
+            if (canFire && dist > 0.28 && aimOff < 36 && c.fireCool <= 0 && c.torps > 0) {
               fireBotShot(c, foe);
             }
           }
@@ -2952,10 +4518,6 @@
       for (let i = spentTrails.length - 1; i >= 0; i--) {
         spentTrails[i].age += dt;
         if (spentTrails[i].age > 4.2) spentTrails.splice(i, 1);
-      }
-      if (bannerTimer > 0) {
-        bannerTimer -= dt;
-        if (bannerTimer <= 0) document.getElementById("resultBanner").classList.remove("show");
       }
       checkAreaEntry();
       if (areaAlert) {
@@ -3342,11 +4904,11 @@
       g.fillStyle = "#0c1c12"; g.fill();
       g.strokeStyle = "#3d6a48"; g.lineWidth = 2; g.stroke();
       g.fillStyle = "#d7f5c8";
-      g.font = (w < 70 ? "7px" : "9px") + " Courier New, monospace";
+      g.font = (w < 70 ? "7px" : "9px") + " Consolas, ui-monospace, monospace";
       g.textAlign = "center";
       g.fillText("PRESS", cx, w < 70 ? 10 : 11);
       g.fillStyle = "#5d6c78";
-      g.font = "8px Courier New, monospace";
+      g.font = "8px Consolas, ui-monospace, monospace";
       g.fillText("AHEAD", cx, cy - r + 2);
       g.fillText("ASTERN", cx, cy + r + 8);
       g.textAlign = "left"; g.fillText("P", cx - r - 2, cy + 3);
@@ -3372,7 +4934,7 @@
       g.fillStyle = "#c44532";
       g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.fill();
       g.fillStyle = "#1b242c";
-      g.font = "10px Courier New, monospace";
+      g.font = "10px Consolas, ui-monospace, monospace";
       g.textAlign = "center";
       g.fillText(label, cx, h - 6);
       document.getElementById("pressureReadout").textContent = label;
@@ -3380,32 +4942,44 @@
     }
 
     function syncHardware() {
-      const t = throttleIdx / 4;
-      leverPos(document.getElementById("throttleHandle"), t);
-      leverPos(document.getElementById("throttleHandleAtk"), t);
       leverPos(document.getElementById("depthHandle"), 1 - (orderedDepth - 20) / 380);
       leverPos(document.getElementById("flapHandle"), (planes + 1) / 2);
       const wheelEl = document.getElementById("wheel");
       if (wheelEl) wheelEl.style.transform = `rotate(${wheelAngle}deg)`;
-      placeRudderHandle("rudderLever", "rudderHandle");
-      placeRudderHandle("rudderLeverAtk", "rudderHandleAtk");
       document.getElementById("headingReadout").textContent = fmtHeading(heading);
-      document.getElementById("liveHeading").textContent = "HDG " + fmtHeading(heading);
+      document.getElementById("liveHeading").textContent = "HDG " + String(Math.round(wrap(heading))).padStart(3, "0") + "°";
       const damaged = contacts.find((c) => c.damageText);
       if (damaged && ownDamageHold <= 0) document.getElementById("damageReadout").textContent = damaged.id + "  " + damaged.damageText;
       document.getElementById("speedReadout").textContent = Math.round(boatSpeed) + " KT";
-      const throttleReadout = document.getElementById("throttleReadout");
-      if (throttleReadout) throttleReadout.textContent = THROTTLE[throttleIdx].name + "  " + THROTTLE[throttleIdx].kt + " KT";
-      document.getElementById("btnRev").classList.toggle("active", throttleIdx === 0);
-      document.getElementById("btnStop").classList.toggle("active", throttleIdx === 1);
-      document.getElementById("btnFwd").classList.toggle("active", throttleIdx >= 2);
       document.getElementById("depthReadout").textContent = Math.round(depth) + " M";
+      const statusSpeed = document.getElementById("statusSpeed");
+      if (statusSpeed) statusSpeed.textContent = boatSpeed.toFixed(1) + " KT";
+      const statusHeading = document.getElementById("statusHeading");
+      if (statusHeading) statusHeading.textContent = String(Math.round(wrap(heading))).padStart(3, "0") + "°";
+      const statusDepth = document.getElementById("statusDepth");
+      if (statusDepth) statusDepth.textContent = Math.round(depth) + " M";
+      const sense = mineSense();
+      const minePort = document.getElementById("minePort");
+      const mineStbd = document.getElementById("mineStbd");
+      const mineClear = document.getElementById("mineClear");
+      if (minePort && mineStbd && mineClear) {
+        const port = !!(sense && sense.rel < -20);
+        const stbd = !!(sense && sense.rel > 20);
+        minePort.classList.toggle("hot", port);
+        mineStbd.classList.toggle("hot", stbd);
+        mineClear.textContent = sense && !port && !stbd ? "MINE" : "CLEAR";
+        mineClear.style.color = sense && !port && !stbd ? "#e59a42" : (sense ? "#8aa898" : "#2ee88d");
+      }
+      const diveKnob = document.getElementById("diveKnob");
+      const diveTrack = document.getElementById("diveTrack");
+      if (diveKnob && diveTrack) {
+        const btn = document.getElementById(planes < -0.15 ? "btnRise" : planes > 0.15 ? "btnDive" : "btnLevel");
+        diveKnob.style.top = (btn.offsetTop + btn.offsetHeight / 2 - diveKnob.offsetHeight / 2) + "px";
+      }
+      const hudDepth = document.getElementById("hudDepth");
+      if (hudDepth) hudDepth.querySelector("b").textContent = Math.round(depth) + " M";
       const schemDepth = document.getElementById("schemDepth");
       if (schemDepth) schemDepth.textContent = Math.round(depth) + "m · " + (pitch > 2 ? "DIVE " : pitch < -2 ? "RISE " : "LEVEL ") + Math.abs(Math.round(pitch)) + "°";
-      const rudDeg = Math.round(rudderOrder * 35);
-      const rudText = rudderOrder < -0.05 ? "PORT " + rudDeg + " DEG" : rudderOrder > 0.05 ? "STBD +" + rudDeg + " DEG" : "RUDDER MIDSHIPS";
-      document.getElementById("rudderReadout").textContent = rudText;
-      document.getElementById("rudderReadoutAtk").textContent = rudText;
       drawDepthMap();
       document.getElementById("flapReadout").textContent = planes > 0.15 ? "DIVE PLANES" : planes < -0.15 ? "RISE PLANES" : "LEVEL";
       document.getElementById("btnRise").classList.toggle("active", planes < -0.15);
@@ -3418,8 +4992,8 @@
       drawGauge("gDepth", "M", String(Math.round(depth)), (depth - 20) / 380, [
         { t: 0, text: "20" }, { t: 80 / 380, text: "100" }, { t: 180 / 380, text: "200" }, { t: 280 / 380, text: "300" }, { t: 1, text: "400" }
       ], false);
-      drawGauge("gSpeed", "KT", boatSpeed.toFixed(1), (boatSpeed + 12) / 30, [
-        { t: 0, text: "-12" }, { t: 12 / 30, text: "0" }, { t: 18 / 30, text: "6" }, { t: 24 / 30, text: "12" }, { t: 1, text: "18" }
+      drawGauge("gSpeed", "KT", boatSpeed.toFixed(1), (boatSpeed + 12) / 37, [
+        { t: 0, text: "-12" }, { t: 12 / 37, text: "0" }, { t: 24 / 37, text: "12" }, { t: 1, text: "25" }
       ], false);
       drawPressureGauge();
       updateAmmo();
@@ -3433,6 +5007,8 @@
       pingAge += dt;
       if (matchPhase === "live") step(dt);
       if (matchPhase === "live") updateSonar(dt, ts);
+      if (matchPhase === "live") updateObjective(dt);
+      syncPingButton();
       updateAudio(dt);
       const { w, h, cx, cy, radius } = scopeMetrics();
       ctx.clearRect(0, 0, w, h);
@@ -3442,8 +5018,6 @@
       requestAnimationFrame(frame);
     }
 
-    bindLever("throttleLever", "throttleHandle", (t) => { throttleIdx = Math.round(t * 4); if (throttleIdx !== 1) setProp(true); });
-    bindLever("throttleLeverAtk", "throttleHandleAtk", (t) => { throttleIdx = Math.round(t * 4); if (throttleIdx !== 1) setProp(true); });
     bindLever("depthLever", "depthHandle", (t) => { orderedDepth = 20 + (1 - t) * 380; });
     bindLever("flapLever", "flapHandle", (t) => { planes = t * 2 - 1; });
 
@@ -3460,15 +5034,27 @@
       wheel.addEventListener("pointerup", () => { wheelDrag = false; });
     }
 
-    bindRudderTrack("rudderLever");
-    bindRudderTrack("rudderLeverAtk");
 
+    function echoPan(x, y) {
+      const bearing = wrap(deg(Math.atan2(x - own.x, y - own.y)));
+      return Math.sin(rad(bearing - heading)) * 0.85;
+    }
+    function echoDoppler(c) {
+      const dx = c.x - own.x, dy = c.y - own.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      const ownV = boatSpeed, tgtV = c.speed || 0;
+      const closing = ownV * (Math.sin(rad(heading)) * ux + Math.cos(rad(heading)) * uy)
+        - tgtV * (Math.sin(rad(c.heading || 0)) * ux + Math.cos(rad(c.heading || 0)) * uy);
+      return 1 + clamp(closing, -30, 30) * 0.0035;
+    }
     function beginSonarPing() {
       sonarPhase = "ping";
       sonarAge = 0;
       pingAge = 0;
       pingSerial += 1;
       echoHeard.clear();
+      echoOut.clear();
       playSound("ping");
     }
     function sonarListenWindow() {
@@ -3489,9 +5075,31 @@
         if (status) status.textContent = "LISTEN ONLY";
         return;
       }
-      if (sonarPhase === "idle" || sonarPhase === "ready" || sonarPhase === "listen") beginSonarPing();
+      if (sonarPhase === "idle" || sonarPhase === "listen") sonarPhase = "ready";
+      if (sonarPhase === "ready") return;
       sonarAge += dt;
       if (sonarPhase === "ping") {
+        for (const c of contacts) {
+          if (c.sinking || echoOut.has(c.id)) continue;
+          const rel = relContact(c);
+          if (rel.range > rangeKm || sonarAge < rel.range / SOUND_KMPS) continue;
+          echoOut.add(c.id);
+          const strength = sonarEchoStrength(c);
+          if (strength >= 0.06) echoWaves.push({ x: c.x, y: c.y, born: ts, range: rel.range, kind: strength >= 0.16 ? c.kind : "faint", strength });
+        }
+        rocks.forEach((r, i) => {
+          const key = "rock" + i;
+          const range = Math.hypot(r.x - own.x, r.y - own.y);
+          if (range > rangeKm) return;
+          if (!echoOut.has(key) && sonarAge >= range / SOUND_KMPS) {
+            echoOut.add(key);
+            echoWaves.push({ x: r.x, y: r.y, born: ts, range, kind: "rock", strength: 0.4 });
+          }
+          if (!echoHeard.has(key) && sonarAge >= (2 * range) / SOUND_KMPS) {
+            echoHeard.add(key);
+            playSound("echo", { strength: 0.25, range, rock: true, pan: echoPan(r.x, r.y) });
+          }
+        });
         for (const c of contacts) {
           if (c.sinking || echoHeard.has(c.id)) continue;
           const rel = relContact(c);
@@ -3502,11 +5110,12 @@
           echoHeard.add(c.id);
           if (strength < 0.16) {
             sonarMark.delete(c.id);
+            if (strength >= 0.06) playSound("echo", { strength: 0.05, range: rel.range, pan: echoPan(c.x, c.y) });
             continue;
           }
           pingFlash.set(c.id, ts);
           sonarMark.set(c.id, { t: ts, range: rel.range, strength, ping: pingSerial });
-          playSound("echo", strength);
+          playSound("echo", { strength, range: rel.range, pan: echoPan(c.x, c.y), doppler: echoDoppler(c) });
         }
         for (const m of mines) {
           const dx = m.x - own.x, dy = m.y - own.y;
@@ -3523,7 +5132,8 @@
           }
         }
       } else if (sonarPhase === "cooldown" && sonarAge >= SONAR_COOLDOWN) {
-        beginSonarPing();
+        sonarPhase = "ready";
+        sonarAge = 0;
       }
       const fill = document.getElementById("sonarFill");
       const status = document.getElementById("sonarStatus");
@@ -3564,11 +5174,13 @@
       playSound("switch");
     }
     document.getElementById("btnSonarMode").onclick = () => setSonarMode(sonarMode === "active" ? "passive" : "active");
-    document.getElementById("btnPing").onclick = () => {
-      if (matchPhase !== "live") return;
-      setSonarMode("active");
+    function requestPing() {
+      if (matchPhase !== "live" || own.sunk) return;
+      if (sonarMode !== "active") { setSonarMode("active"); return; }
+      if (sonarPhase !== "ready") return;
       beginSonarPing();
-    };
+    }
+    document.getElementById("btnPing").onclick = requestPing;
     document.getElementById("btnPassive").onclick = () => {
       if (matchPhase !== "live") return;
       setSonarMode("passive");
@@ -3591,18 +5203,16 @@
       const btn = document.getElementById("btnControlMode");
       btn.textContent = mode === "easy" ? "EASY" : "FULL";
       btn.classList.toggle("easy", mode === "easy");
-      if (mode === "easy") {
-        orderedDepth = 120;
-        planes = 0;
-      }
+      if (mode === "easy") planes = 0;
     }
     document.getElementById("btnControlMode").onclick = () => setControlMode(controlMode === "full" ? "easy" : "full");
-    document.getElementById("btnFwd").onclick = () => { setProp(true); throttleIdx = 3; };
-    document.getElementById("btnStop").onclick = () => { throttleIdx = 1; };
-    document.getElementById("btnRev").onclick = () => { setProp(true); throttleIdx = 0; };
-    document.getElementById("btnRise").onclick = () => { planes = -0.7; };
-    document.getElementById("btnLevel").onclick = () => { planes = 0; };
-    document.getElementById("btnDive").onclick = () => { planes = 0.7; };
+    document.getElementById("btnRise").onclick = () => { planes = -0.7; orderedDepth = 40; showResult(true, "RISING TO 40 M"); };
+    document.getElementById("btnLevel").onclick = () => { planes = 0; orderedDepth = depth; showResult(true, "LEVEL " + Math.round(depth) + " M"); };
+    document.getElementById("btnDive").onclick = () => {
+      planes = 0.7;
+      orderedDepth = clamp(Math.min(300, seabedAt(own.x, own.y) - 28), 80, 300);
+      showResult(true, "DIVING TO " + Math.round(orderedDepth) + " M");
+    };
     setControlMode("full");
     document.getElementById("btnSteer").onclick = () => {
       const raw = Number(document.getElementById("headingOrder").value);
@@ -3629,19 +5239,25 @@
         updateAmmo();
         return;
       }
-      const target = contacts.find((c) => c.id === selectedId);
+      let target = contacts.find((c) => c.id === selectedId && !c.sinking && inFireArc(c) && relContact(c).range <= rangeKm);
+      if (!target) target = nearestFireTarget();
       if (!target) {
-        showResult(false, "NO LOCK");
+        const outside = nearestOutsideArc();
+        if (outside) {
+          const off = fireOffset(outside);
+          showResult(false, outside.id + " OUTSIDE FIRING ARC · TURN " + (off > 0 ? "RIGHT" : "LEFT") + " " + Math.round(Math.abs(off)) + "°");
+        } else {
+          showResult(false, "NO CONTACT IN RANGE");
+        }
         return;
       }
+      selectedId = target.id;
       if (ownShots.length) {
         showResult(false, "TUBE BUSY");
         return;
       }
-      const shotDepth = controlMode === "easy"
-        ? (target.depth <= 8 ? 12 : Math.round(target.depth))
-        : shotDepthValue();
-      if (controlMode !== "easy") document.getElementById("torpDepth").value = String(shotDepth);
+      const shotDepth = target.depth <= 8 ? 12 : Math.round(target.depth);
+      document.getElementById("torpDepth").value = String(shotDepth);
       launchAt(target, relContact(target).bearing, shotDepth);
     };
     document.getElementById("btnDemo").onclick = () => playDemo();
@@ -3663,6 +5279,7 @@
       launchAt(target, relContact(target).bearing, depthSet);
     };
     document.getElementById("btnProp").onclick = () => setProp(!propOn);
+    document.getElementById("btnHudProp").onclick = () => setProp(!propOn);
     document.getElementById("btnSos").onclick = () => {
       if (!own.downed || own.sunk || own.hits >= 3) return;
       sosSent = true;
@@ -3714,7 +5331,197 @@
       showResult(true, "MINE AWAY");
     };
 
-    addEventListener("resize", resize);
+    function placeCombatPads() {
+      const stick = document.getElementById("stick");
+      const pad = document.getElementById("weaponPad");
+      if (stick) stick.style.bottom = "";
+      if (pad) pad.style.bottom = "";
+      resize();
+    }
+    function syncMenuLabels() {
+      document.getElementById("menuSound").textContent = document.getElementById("btnSound").textContent;
+      document.getElementById("menuRole").textContent = "ROLE " + ownSpec().name;
+      document.getElementById("menuSonar").textContent = sonarMode === "active" ? "SONAR ACTIVE" : "SONAR PASSIVE";
+      document.getElementById("menuControl").textContent = controlMode === "easy" ? "CONTROL EASY" : "CONTROL FULL";
+    }
+    function setMenuOpen(open) {
+      document.getElementById("menuSheet").hidden = !open;
+      document.getElementById("btnMenu").setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) syncMenuLabels();
+    }
+    function selectWeapon(weapon) {
+      selectedWeapon = weapon === "mine" ? "mine" : "torpedo";
+      document.querySelectorAll(".weapon").forEach((btn) => btn.classList.toggle("active", btn.dataset.weapon === selectedWeapon));
+      const icon = document.getElementById("weaponSelectIcon");
+      if (icon) {
+        icon.innerHTML = selectedWeapon === "mine"
+          ? '<circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2"/>'
+          : '<path d="M3 12h11l5-3v6l-5-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 9v6" stroke="currentColor" stroke-width="2"/>';
+      }
+      updateAmmo();
+      setWeaponPopup(false);
+    }
+    function setWeaponPopup(open) {
+      const popup = document.getElementById("weaponPopup");
+      const select = document.getElementById("weaponSelect");
+      if (!popup || !select) return;
+      popup.hidden = !open;
+      select.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function pushChat(text) {
+      const log = document.getElementById("chatLog");
+      if (!log) return;
+      const line = document.createElement("div");
+      line.textContent = text;
+      log.appendChild(line);
+      while (log.children.length > 8) log.removeChild(log.firstChild);
+      log.scrollTop = log.scrollHeight;
+    }
+    function fireMinigun() {
+      if (matchPhase !== "live") return;
+      if (own.downed || own.sunk) {
+        showResult(false, own.sunk ? "SUBMARINE SUNK" : "SUBMARINE DOWN");
+        return;
+      }
+      if (gunCool > 0) return;
+      if (gunAmmo < 10) {
+        showResult(false, "GUN EMPTY");
+        return;
+      }
+      const target = contacts.find((c) => c.id === selectedId);
+      if (!target || target.sinking) {
+        showResult(false, "NO LOCK");
+        return;
+      }
+      if (target.kind !== "hostile") {
+        showResult(false, "GUN HOLDS ON FRIENDLY");
+        return;
+      }
+      const rel = relContact(target);
+      gunAmmo -= 10;
+      gunCool = 0.55;
+      gunBursts.push({ x: own.x, y: own.y, tx: target.x, ty: target.y, age: 0 });
+      playSound("launch");
+      updateAmmo();
+      if (rel.range > GUN_RANGE) {
+        showResult(false, "GUN OUT OF RANGE");
+        return;
+      }
+      const depthGap = Math.abs((target.depth || 120) - depth);
+      const chance = clamp(0.82 - rel.range * 0.12 - depthGap / 400, 0.28, 0.86);
+      if (Math.random() > chance) {
+        showResult(false, "GUN MISS");
+        return;
+      }
+      const sections = ["bow", "amidships", "stern", "propeller"];
+      const sunk = applySubHit(target, sections[Math.floor(Math.random() * sections.length)]);
+      playSound(sunk ? "blast" : "hit");
+      showResult(true, (sunk ? "SUNK  " : "") + target.damageText + "  " + target.id);
+      if (sunk) selectedId = null;
+    }
+    document.querySelectorAll(".weapon").forEach((btn) => {
+      btn.onclick = () => selectWeapon(btn.dataset.weapon);
+    });
+    document.getElementById("btnFire").onclick = () => {
+      if (selectedWeapon === "mine") document.getElementById("btnMine").click();
+      else document.getElementById("btnLaunch").click();
+    };
+    document.getElementById("weaponSelect").onclick = (e) => {
+      e.stopPropagation();
+      setWeaponPopup(document.getElementById("weaponPopup").hidden);
+    };
+    document.getElementById("btnChat").onclick = (e) => {
+      e.stopPropagation();
+      const panel = document.getElementById("chatPanel");
+      const open = panel.hidden;
+      panel.hidden = !open;
+      document.getElementById("btnChat").setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) setMenuOpen(false);
+    };
+    document.getElementById("btnMenu").onclick = () => {
+      const panel = document.getElementById("chatPanel");
+      if (panel) panel.hidden = true;
+      setMenuOpen(document.getElementById("menuSheet").hidden);
+    };
+    document.getElementById("menuSound").onclick = () => { document.getElementById("btnSound").click(); syncMenuLabels(); };
+    document.getElementById("menuRole").onclick = () => { document.getElementById("btnSubType").click(); syncMenuLabels(); };
+    document.getElementById("menuSonar").onclick = () => { document.getElementById("btnSonarMode").click(); syncMenuLabels(); };
+    document.getElementById("menuControl").onclick = () => { document.getElementById("btnControlMode").click(); syncMenuLabels(); };
+    document.getElementById("menuIntercept").onclick = () => { document.getElementById("btnIntercept").click(); setMenuOpen(false); };
+    document.getElementById("menuRise").onclick = () => { document.getElementById("btnRise").click(); setMenuOpen(false); };
+    document.getElementById("menuLevel").onclick = () => { document.getElementById("btnLevel").click(); setMenuOpen(false); };
+    document.getElementById("menuDive").onclick = () => { document.getElementById("btnDive").click(); setMenuOpen(false); };
+    document.getElementById("menuPing").onclick = () => { document.getElementById("btnPing").click(); setMenuOpen(false); };
+    document.getElementById("menuPassive").onclick = () => { document.getElementById("btnPassive").click(); setMenuOpen(false); };
+    document.getElementById("menuNuke").onclick = () => { document.getElementById("btnNuke").click(); setMenuOpen(false); };
+    document.getElementById("menuProp").onclick = () => { setProp(!propOn); setMenuOpen(false); };
+    addEventListener("pointerdown", (e) => {
+      const sheet = document.getElementById("menuSheet");
+      const chat = document.getElementById("chatPanel");
+      const popup = document.getElementById("weaponPopup");
+      if (popup && !popup.hidden && !popup.contains(e.target) && !document.getElementById("weaponSelect").contains(e.target)) setWeaponPopup(false);
+      if (chat && !chat.hidden && !chat.contains(e.target) && !document.getElementById("btnChat").contains(e.target)) chat.hidden = true;
+      if (sheet.hidden) return;
+      if (sheet.contains(e.target) || document.getElementById("btnMenu").contains(e.target)) return;
+      setMenuOpen(false);
+    });
+    (function bindDiveTrack() {
+      const track = document.getElementById("diveTrack");
+      if (!track) return;
+      const setFromY = (clientY) => {
+        const rect = track.getBoundingClientRect();
+        const t = (clientY - rect.top) / Math.max(1, rect.height);
+        if (t < 0.34) document.getElementById("btnRise").click();
+        else if (t > 0.66) document.getElementById("btnDive").click();
+        else document.getElementById("btnLevel").click();
+      };
+      track.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        setFromY(e.clientY);
+        try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+    })();
+    (function bindStick() {
+      const stick = document.getElementById("stick");
+      const knob = document.getElementById("stickKnob");
+      let active = false;
+      const apply = (e) => {
+        const rect = stick.getBoundingClientRect();
+        let dx = e.clientX - (rect.left + rect.width / 2);
+        let dy = e.clientY - (rect.top + rect.height / 2);
+        const max = rect.width * 0.32;
+        const mag = Math.hypot(dx, dy) || 1;
+        if (mag > max) {
+          dx = dx / mag * max;
+          dy = dy / mag * max;
+        }
+        knob.style.transform = "translate(" + dx + "px, " + dy + "px)";
+        setRudder(Math.abs(dx / max) < 0.12 ? 0 : dx / max);
+        const push = -dy / max;
+        const live = Math.max(0, Math.abs(push) - 0.15) / 0.85;
+        stickKt = push > 0 ? live * 25 : -live * 10;
+        throttleIdx = stickKt > 13 ? 4 : stickKt > 1 ? 3 : stickKt < -1 ? 0 : 1;
+      };
+      const end = () => {
+        if (!active) return;
+        active = false;
+        knob.style.transform = "translate(0, 0)";
+        setRudder(0);
+        stickKt = 0;
+        throttleIdx = 1; stickKt = 0;
+      };
+      stick.addEventListener("pointerdown", (e) => {
+        active = true;
+        apply(e);
+        try { stick.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      stick.addEventListener("pointermove", (e) => { if (active) apply(e); });
+      stick.addEventListener("pointerup", end);
+      stick.addEventListener("pointercancel", end);
+    })();
+    placeCombatPads();
+
+    addEventListener("resize", () => { resize(); placeCombatPads(); });
     addEventListener("keydown", (e) => {
       if (e.key === "1") setView("drive");
       if (e.key === "2") setView("attack");
@@ -3722,9 +5529,6 @@
       if (e.key === "d" || e.key === "ArrowRight") setRudder(0.75);
       if (e.key === "s" || e.key === "ArrowDown") setRudder(0);
       if (e.key === "m") document.getElementById("btnMine").click();
-      if (e.key === "r" || e.key === "R") { setProp(true); throttleIdx = 0; }
-      if (e.key === "x" || e.key === "X") throttleIdx = 1;
-      if (e.key === "f" || e.key === "F") { setProp(true); throttleIdx = Math.min(4, Math.max(2, throttleIdx + 1)); }
     });
     addEventListener("keyup", (e) => {
       if (["a", "d", "ArrowLeft", "ArrowRight"].includes(e.key) && !intercept) {
@@ -3733,7 +5537,7 @@
     });
     canvas.addEventListener("click", (e) => {
       const { cx, cy, radius } = scopeMetrics();
-      let best = null, bestD = matchMedia("(pointer: coarse)").matches ? 40 : 30;
+      let best = null, bestD = matchMedia("(pointer: coarse)").matches ? 52 : 42;
       if (sonarMode === "passive") {
         const clickBearing = wrap(deg(Math.atan2(e.clientX - cx, cy - e.clientY)) + heading);
         bestD = 10;
@@ -3765,7 +5569,7 @@
             if (p.range > scopeScaleKm()) continue;
           } else if ((p.range > scopeScaleKm() || p.range > rangeKm) && !c.sinking) continue;
           const d = Math.hypot(e.clientX - (cx + p.x), e.clientY - (cy + p.y));
-          const hitR = matchMedia("(pointer: coarse)").matches ? 40 : 30;
+          const hitR = matchMedia("(pointer: coarse)").matches ? 52 : 42;
           if (d < hitR && d < bestD) { bestD = d; best = c.id; }
         }
       }
@@ -3780,14 +5584,102 @@
         sound.master = sound.ctx.createGain();
         sound.master.gain.value = sound.muted ? 0 : 0.22;
         sound.master.connect(sound.ctx.destination);
+        const wetIn = sound.ctx.createGain();
+        const wetOut = sound.ctx.createGain();
+        wetOut.gain.value = 0.3;
+        [[0.037, 0.62], [0.049, 0.6], [0.067, 0.58], [0.083, 0.56]].forEach(([time, fb]) => {
+          const d = sound.ctx.createDelay(1);
+          const loop = sound.ctx.createGain();
+          const damp = sound.ctx.createBiquadFilter();
+          d.delayTime.value = time;
+          loop.gain.value = fb;
+          damp.type = "lowpass";
+          damp.frequency.value = 1500;
+          wetIn.connect(d);
+          d.connect(damp);
+          damp.connect(loop);
+          loop.connect(d);
+          damp.connect(wetOut);
+        });
+        wetOut.connect(sound.master);
+        sound.wet = wetIn;
         const osc = sound.ctx.createOscillator();
         const gain = sound.ctx.createGain();
+        const engineLp = sound.ctx.createBiquadFilter();
+        engineLp.type = "lowpass";
+        engineLp.frequency.value = 180;
         osc.type = "sawtooth";
         osc.frequency.value = 48;
         gain.gain.value = 0;
-        osc.connect(gain);
+        osc.connect(engineLp);
+        engineLp.connect(gain);
         gain.connect(sound.master);
         osc.start();
+        const len = sound.ctx.sampleRate * 4;
+        const buf = sound.ctx.createBuffer(1, len, sound.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+          data[i] = last * 3.5;
+        }
+        const drone = sound.ctx.createBufferSource();
+        const droneLp = sound.ctx.createBiquadFilter();
+        const droneGain = sound.ctx.createGain();
+        drone.buffer = buf;
+        drone.loop = true;
+        droneLp.type = "lowpass";
+        droneLp.frequency.value = 140;
+        droneGain.gain.value = 0;
+        drone.connect(droneLp);
+        droneLp.connect(droneGain);
+        droneGain.connect(sound.master);
+        drone.start();
+        sound.droneGain = droneGain;
+        sound.tickWait = 0;
+
+        const wlen = sound.ctx.sampleRate * 2;
+        const wbuf = sound.ctx.createBuffer(1, wlen, sound.ctx.sampleRate);
+        const wdata = wbuf.getChannelData(0);
+        for (let i = 0; i < wlen; i++) wdata[i] = Math.random() * 2 - 1;
+        const wash = sound.ctx.createBufferSource();
+        wash.buffer = wbuf;
+        wash.loop = true;
+        const thumpBp = sound.ctx.createBiquadFilter();
+        thumpBp.type = "bandpass";
+        thumpBp.frequency.value = 260;
+        thumpBp.Q.value = 1.1;
+        const beat = sound.ctx.createGain();
+        beat.gain.value = 0.5;
+        const blade = sound.ctx.createOscillator();
+        blade.type = "sine";
+        blade.frequency.value = 2;
+        const bladeDepth = sound.ctx.createGain();
+        bladeDepth.gain.value = 0.5;
+        blade.connect(bladeDepth);
+        bladeDepth.connect(beat.gain);
+        const propGain = sound.ctx.createGain();
+        propGain.gain.value = 0;
+        wash.connect(thumpBp);
+        thumpBp.connect(beat);
+        beat.connect(propGain);
+        propGain.connect(sound.master);
+        const hissBp = sound.ctx.createBiquadFilter();
+        hissBp.type = "bandpass";
+        hissBp.frequency.value = 1900;
+        hissBp.Q.value = 0.7;
+        const hissGain = sound.ctx.createGain();
+        hissGain.gain.value = 0;
+        wash.connect(hissBp);
+        hissBp.connect(hissGain);
+        hissGain.connect(sound.master);
+        wash.start();
+        blade.start();
+        sound.propGain = propGain;
+        sound.blade = blade;
+        sound.hissGain = hissGain;
+        sound.whiteBuf = wbuf;
+        sound.voices = new Map();
         sound.engine = osc;
         sound.engineGain = gain;
       }
@@ -3828,8 +5720,53 @@
         g.connect(out);
         src.start(t);
       };
-      if (kind === "ping") { beep(920, 0.28, "sine", 0.5, 420); beep(1840, 0.18, "triangle", 0.12, 900); }
-      else if (kind === "echo") beep(640 + (amount || 0.4) * 280, 0.16, "sine", 0.08 + (amount || 0.3) * 0.16, 380);
+      const tone = (freq, peak, decay, wet, cutoff, pan) => {
+        const g = sound.ctx.createGain();
+        const lp = sound.ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = cutoff || 2600;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(peak * 0.35, t + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+        [0, 5].forEach((detune) => {
+          const o = sound.ctx.createOscillator();
+          o.type = "sine";
+          o.frequency.setValueAtTime(freq + detune, t);
+          o.frequency.exponentialRampToValueAtTime((freq + detune) * 0.97, t + decay);
+          o.connect(lp);
+          o.start(t);
+          o.stop(t + decay + 0.05);
+        });
+        lp.connect(g);
+        if (pan && sound.ctx.createStereoPanner) {
+          const p = sound.ctx.createStereoPanner();
+          p.pan.value = pan;
+          g.connect(p);
+          p.connect(out);
+        } else {
+          g.connect(out);
+        }
+        if (sound.wet && wet) {
+          const send = sound.ctx.createGain();
+          send.gain.value = wet;
+          g.connect(send);
+          send.connect(sound.wet);
+        }
+      };
+      if (kind === "ping") {
+        if (t - (sound.lastPing || -9) < 0.6) return;
+        sound.lastPing = t;
+        tone(1240, 0.3, 1.7, 0.5);
+      }
+      else if (kind === "echo") {
+        const e = typeof amount === "object" ? amount : { strength: amount || 0.3, range: 2 };
+        const far = clamp((e.range || 2) / Math.max(1, rangeKm), 0, 1);
+        const freq = e.rock ? 760 : 1240 * (e.doppler || 1);
+        const peak = (e.rock ? 0.05 : 0.09 + e.strength * 0.16) * (1 - far * 0.55);
+        tone(freq, peak, e.rock ? 0.7 : 1.2, 0.25, 2400 - far * 1500, e.pan || 0);
+      }
+      else if (kind === "tick") beep(2200 + (amount || 0) * 900, 0.04, "sine", 0.05 + (amount || 0) * 0.12);
       else if (kind === "listen") beep(210, 0.22, "sine", 0.05, 160);
       else if (kind === "launch") { noise(0.28, 0.28, 420); beep(180, 0.22, "square", 0.08, 90); }
       else if (kind === "incoming") beep(520, 0.35, "sawtooth", 0.07, 240);
@@ -3842,12 +5779,87 @@
       else if (kind === "win") { beep(392, 0.18, "sine", 0.12); beep(523, 0.28, "sine", 0.12); }
       else if (kind === "lose") { beep(196, 0.3, "sawtooth", 0.12, 90); beep(130, 0.4, "sawtooth", 0.1, 60); }
     }
+    function boatVoice(c) {
+      let v = sound.voices.get(c.id);
+      if (v) return v;
+      const ac = sound.ctx;
+      const src = ac.createBufferSource();
+      src.buffer = sound.whiteBuf;
+      src.loop = true;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = (c.hull === "sub" ? 200 : 130) + (c.id.charCodeAt(c.id.length - 1) % 5) * 22;
+      bp.Q.value = 1.3;
+      const beat = ac.createGain();
+      beat.gain.value = 0.5;
+      const lfo = ac.createOscillator();
+      lfo.frequency.value = 2;
+      const depthG = ac.createGain();
+      depthG.gain.value = 0.5;
+      lfo.connect(depthG);
+      depthG.connect(beat.gain);
+      const gain = ac.createGain();
+      gain.gain.value = 0;
+      const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      src.connect(bp);
+      bp.connect(beat);
+      beat.connect(gain);
+      if (pan) { gain.connect(pan); pan.connect(sound.master); } else gain.connect(sound.master);
+      src.start(0, Math.random() * 1.5);
+      lfo.start();
+      v = { gain, pan, lfo };
+      sound.voices.set(c.id, v);
+      return v;
+    }
+    function updateBoatVoices(dt) {
+      if (!sound.voices) return;
+      const k = Math.min(1, dt * 2.5);
+      const live = matchPhase === "live" && !own.sunk;
+      for (const c of contacts) {
+        const range = relContact(c).range;
+        const spd = Math.abs(c.speed || 0);
+        const audible = live && !c.sinking && c.propOn !== false && spd > 0.3 && range < 7;
+        if (!audible && !sound.voices.has(c.id)) continue;
+        const v = boatVoice(c);
+        const loud = audible ? 0.32 * acousticMask(c) * (0.35 + Math.min(1, spd / 16) * 0.65) / (1 + range * range * 0.35) : 0;
+        v.gain.gain.value += (loud - v.gain.gain.value) * k;
+        v.lfo.frequency.value = 1.2 + spd * 0.45;
+        if (v.pan) v.pan.pan.value = echoPan(c.x, c.y);
+      }
+    }
     function updateAudio(dt) {
       if (!sound.engineGain || !sound.engine) return;
+      updateBoatVoices(dt);
       const live = matchPhase === "live" && propOn && !own.sunk && !own.downed;
-      const target = live ? 0.012 + Math.min(0.05, Math.abs(boatSpeed) * 0.0024) : 0;
+      const spd = Math.abs(boatSpeed);
+      const target = live ? 0.02 + Math.min(0.05, spd * 0.003) : 0;
       sound.engineGain.gain.value += (target - sound.engineGain.gain.value) * Math.min(1, dt * 4);
-      sound.engine.frequency.value = 42 + Math.abs(boatSpeed) * 1.6;
+      sound.engine.frequency.value = 42 + spd * 1.6;
+      if (sound.propGain) {
+        const k = Math.min(1, dt * 3);
+        const propTarget = live ? 0.03 + Math.min(1, spd / 25) * 0.25 : 0;
+        sound.propGain.gain.value += (propTarget - sound.propGain.gain.value) * k;
+        sound.blade.frequency.value = 1.4 + spd * 0.5;
+        const hissTarget = live ? Math.max(0, (spd - 14) / 11) * 0.035 : 0;
+        sound.hissGain.gain.value += (hissTarget - sound.hissGain.gain.value) * k;
+      }
+      if (sound.droneGain) {
+        const droneTarget = matchPhase === "live" ? 0.35 : 0.1;
+        sound.droneGain.gain.value += (droneTarget - sound.droneGain.gain.value) * Math.min(1, dt * 1.5);
+      }
+      let near = Infinity;
+      if (matchPhase === "live" && !own.sunk) {
+        for (const shot of enemyShots) near = Math.min(near, Math.hypot(shot.x - own.x, shot.y - own.y));
+      }
+      if (near < 3.5) {
+        sound.tickWait -= dt;
+        if (sound.tickWait <= 0) {
+          playSound("tick", 1 - near / 3.5);
+          sound.tickWait = 0.1 + near * 0.32;
+        }
+      } else {
+        sound.tickWait = 0;
+      }
     }
     function showGate(title, body, button) {
       document.getElementById("matchGate").hidden = false;
@@ -3858,7 +5870,8 @@
     function endMatch(won, text) {
       if (matchPhase !== "live") return;
       matchPhase = won ? "won" : "lost";
-      throttleIdx = 1;
+      document.body.classList.remove("match-live");
+      throttleIdx = 1; stickKt = 0;
       boatSpeed = 0;
       playSound(won ? "win" : "lose");
       showResult(won, text);
@@ -3889,15 +5902,17 @@
       mines.splice(0, mines.length, ...MINE_START.map((m) => ({ ...m })));
       own.hits = 0; own.downed = false; own.sunk = false; own.immobilized = false;
       placeSpawns();
+      contacts.forEach((c) => { if (c.kind === "hostile") c.fireCool = Math.max(c.fireCool || 0, 16); });
       own.wreckX = 0; own.wreckY = 0;
-      heading = 0; orderedHeading = null; boatSpeed = 6; throttleIdx = 2; propOn = true;
+      heading = 0; orderedHeading = null; boatSpeed = 0; throttleIdx = 1; stickKt = 0; propOn = true;
       depth = 120; orderedDepth = 120; planes = 0; pitch = 0; depthRate = 0;
       rudder = 0; rudderOrder = 0; yawRate = 0; intercept = false;
       selectedId = null; ownShots = []; enemyShots.length = 0; allyShots.length = 0; spentTrails = [];
       torpedo = null; trail = []; impact = null; nukeArmed = false; sosSent = false;
-      enemyLaunchTimer = 14; layerTimer = 8; enemyNukeTimer = 0; homeInside = false;
+      enemyLaunchTimer = 24; layerTimer = 8; enemyNukeTimer = 0; homeInside = false;
+      setProp(true);
       launchPings.length = 0; ownWake.length = 0; mineBlasts.length = 0;
-      sonarMark.clear(); pingFlash.clear(); mineMark.clear(); echoHeard.clear();
+      sonarMark.clear(); pingFlash.clear(); mineMark.clear(); echoHeard.clear(); echoOut.clear(); echoWaves.length = 0;
       areaPrimed = false; seenInside.clear(); areaAlert = null;
       document.getElementById("areaAlert").hidden = true;
       document.body.classList.remove("area-warn");
@@ -3906,24 +5921,116 @@
       document.getElementById("btnNuke").textContent = "ARM NUCLEAR";
       document.getElementById("damageReadout").textContent = "DAMAGE —";
       setProp(true);
+      gunAmmo = 80;
+      gunCool = 0;
+      gunBursts.length = 0;
+      selectedWeapon = "torpedo";
+      document.querySelectorAll(".weapon").forEach((btn) => btn.classList.toggle("active", btn.dataset.weapon === "torpedo"));
+      document.body.classList.remove("match-live");
       reloadAmmo();
       setSonarMode(sonarMode);
       setView("drive");
       contactListKey = "";
       refreshHpStatus();
     }
+    const LAUNCH_HOLD = 1.6;
+    const COACH = [
+      "Push the stick up to move. Push further to go faster.",
+      "Turn toward the gold arrow. That is the enemy coast.",
+      "Tap PING to find enemies. It also tells them where you are.",
+      "Orange blips are enemies. Turn until one is between the dotted lines (they go red), then FIRE.",
+      "Your pings show them, but they hear you too. PROP OFF to hide.",
+    ];
+    let coachStep = 0, coachClock = 0, coachPingMark = 0, launchHold = 0, launchHeld = false;
+    function setCoach(text) {
+      const el = document.getElementById("coach");
+      el.hidden = !text;
+      if (text && el.textContent !== text) el.textContent = text;
+    }
+    function updateObjective(dt) {
+      const toGo = shoreDistance() - NUKE_RANGE;
+      const inRange = toGo <= 0 && !own.downed && !own.sunk;
+      const obj = document.getElementById("objective");
+      const objText = document.getElementById("objText");
+      const threat = enemyNukeTimer > 0.5;
+      objText.textContent = threat ? "Enemy at your coast. Sink it!" : inRange ? "In range. Hold LAUNCH" : "Reach the enemy coast · " + toGo.toFixed(1) + " km";
+      obj.classList.toggle("warn", threat);
+      obj.classList.toggle("ready", inRange && !threat);
+
+      const btn = document.getElementById("btnHoldLaunch");
+      btn.hidden = !inRange;
+      if (!inRange) launchHeld = false;
+      if (launchHeld) {
+        launchHold += dt;
+        if (launchHold >= LAUNCH_HOLD) {
+          launchHeld = false;
+          launchHold = 0;
+          endMatch(true, "NUCLEAR LAUNCH COMPLETE");
+          return;
+        }
+      } else {
+        launchHold = Math.max(0, launchHold - dt * 2);
+      }
+      btn.style.setProperty("--p", (launchHold / LAUNCH_HOLD).toFixed(3));
+
+      coachClock += dt;
+      if (coachStep === 0 && boatSpeed > 4) { coachStep = 1; coachClock = 0; }
+      else if (coachStep === 1 && (Math.abs(((0 - heading + 540) % 360) - 180) < 20 || coachClock > 9)) { coachStep = 2; coachClock = 0; coachPingMark = pingSerial; }
+      else if (coachStep === 2 && (pingSerial > coachPingMark || coachClock > 12)) { coachStep = 3; coachClock = 0; }
+      else if (coachStep === 3 && coachClock > 9) { coachStep = 4; coachClock = 0; }
+      else if (coachStep === 4 && coachClock > 9) {
+        coachStep = 5;
+        try { localStorage.setItem("nbCoachDone", "1"); } catch (e) {}
+      }
+      setCoach(inRange ? "Hold LAUNCH for two seconds to win." : COACH[coachStep] || "");
+    }
+    document.getElementById("btnHudPing").addEventListener("click", requestPing);
+    function syncPingButton() {
+      const btn = document.getElementById("btnHudPing");
+      const state = document.getElementById("pingState");
+      let fill = 1, label = "ready";
+      if (sonarMode !== "active") label = "sonar off";
+      else if (sonarPhase === "ping") { fill = Math.min(1, sonarAge / sonarListenWindow()) * 0.85; label = "listening"; }
+      else if (sonarPhase === "cooldown") { fill = 0.85 + Math.min(1, sonarAge / SONAR_COOLDOWN) * 0.15; label = "recharge"; }
+      const ready = label === "ready" || label === "sonar off";
+      btn.classList.toggle("ready", ready);
+      btn.style.setProperty("--p", fill.toFixed(3));
+      if (state.textContent !== label) state.textContent = label;
+    }
+    (function bindHoldLaunch() {
+      const btn = document.getElementById("btnHoldLaunch");
+      const stop = () => { launchHeld = false; };
+      btn.addEventListener("pointerdown", (e) => {
+        if (matchPhase !== "live") return;
+        launchHeld = true;
+        playSound("arm");
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointercancel", stop);
+      btn.addEventListener("lostpointercapture", stop);
+    })();
     function startMatch() {
       unlockAudio();
+      let coachSeen = false;
+      try { coachSeen = localStorage.getItem("nbCoachDone") === "1"; } catch (e) {}
+      coachStep = coachSeen ? 5 : 0;
+      coachClock = 0;
+      launchHold = 0;
+      launchHeld = false;
       resetMatch();
       matchPhase = "live";
-      throttleIdx = 2;
-      boatSpeed = 6;
+      document.body.classList.add("match-live");
+      throttleIdx = 1; stickKt = 0;
+      boatSpeed = 0;
       setProp(true);
       setSonarMode("active");
       document.getElementById("matchGate").hidden = true;
       document.getElementById("viewLabel").textContent = "MATCH LIVE, CAPTAIN!";
+      pushChat("Match live. Sonar watch set.");
       if (sonarMode === "active") beginSonarPing();
       showResult(true, "MATCH START");
+      placeCombatPads();
     }
     document.getElementById("btnStartMatch").onclick = () => startMatch();
     document.getElementById("btnGateRole").onclick = () => {
@@ -3949,7 +6056,7 @@
     updateAmmo();
     setSonarMode("passive");
     placeSpawns();
-      showGate("SINGLE PLAYER", "You are the only human captain. Three friendly bots fight beside you. Four enemy bots hold the far shore. Multiplayer is coming soon.", "START SINGLE PLAYER");
+      showGate("SINGLE PLAYER", "You and three friendly boats against four enemies. Get close enough to their coast and launch.", "START SINGLE PLAYER");
     requestAnimationFrame(frame);
   </script>
 </body>

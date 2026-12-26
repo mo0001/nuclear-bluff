@@ -4,6 +4,8 @@ Single-player sonar match. One captain, three friendly bots, four enemy bots. Mu
 
 The hosted game is the static page `index.html`. It needs no server.
 
+Live: https://mo0001.github.io/nuclear-bluff/
+
 ## Play locally
 
 Open `index.html` in a browser, or serve the folder:
