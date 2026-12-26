@@ -1,0 +1,3956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Nuclear Bluff</title>
+  <style>
+    :root {
+      --phos: #b7c98a;
+      --amber: #d2b46a;
+      --dim: #7d8564;
+      --ink: #d7d2b4;
+      --metal: #3a3c32;
+      --metal2: #2a2c24;
+      --edge: #6d7058;
+      --slot: #12130f;
+      --red: #d24a3a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background: #16170f;
+      color: var(--ink);
+      font-family: "Courier New", Courier, "Lucida Console", monospace;
+      user-select: none;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      opacity: .28;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255,255,240,.035) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 8;
+      opacity: .22;
+      background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
+    }
+    #crt { position: fixed; inset: 0; z-index: 1; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+    .plate {
+      pointer-events: auto;
+      background-color: #2b2d24;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255,255,230,.03) 0 2px, transparent 2px 5px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 4px);
+      border: 2px solid #5c604c;
+      box-shadow:
+        inset 1px 1px 0 #8a8d72,
+        inset -2px -2px 0 #14150f,
+        3px 4px 0 #0a0b08,
+        6px 8px 14px rgba(0,0,0,.45);
+    }
+    .bolt {
+      position: absolute; width: 7px; height: 7px;
+      background: #8d9078; border: 1px solid #1a1b14;
+      box-shadow: inset 1px 1px 0 #c8cbb0;
+    }
+
+    .topbar {
+      position: absolute; top: 8px; left: 10px; right: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px; gap: 8px; flex-wrap: nowrap;
+      border-radius: 18px;
+    }
+    .topbar .bolt.tl { top: 6px; left: 6px; }
+    .topbar .bolt.tr { top: 6px; right: 6px; }
+    .selector { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
+    button, .contact {
+      pointer-events: auto; cursor: pointer;
+      font: inherit; color: var(--ink);
+      border: 1px solid #8d9070;
+      background:
+        radial-gradient(circle at 32% 28%, #6a6d56, #3a3d30 62%, #24261c);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,230,.28),
+        inset 0 -2px 0 #14150f,
+        0 3px 0 #10110c,
+        0 5px 8px rgba(0,0,0,.35);
+    }
+    .selector button, .hw-btn, .easy-throttle button, .launch, .sos-btn, #btnSubType {
+      border-radius: 999px;
+      letter-spacing: .08em;
+      padding: 7px 11px;
+      font-size: 10px;
+      min-height: 36px;
+    }
+    .selector button:active, .hw-btn:active, .launch:active, .easy-throttle button:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,.45);
+    }
+    .selector button.active, .hw-btn.active {
+      background: radial-gradient(circle at 32% 28%, #3a3d2c, #1c1e16 70%);
+      color: var(--amber);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,.55), 0 1px 0 #5a5e48;
+    }
+    .status {
+      display: flex; gap: 9px; align-items: center;
+      color: var(--dim); font-size: 11px; letter-spacing: .1em;
+      padding-right: 8px;
+    }
+    .lamp {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #2a2c22; border: 1px solid #6a6e54;
+      box-shadow: inset 1px 1px 0 #111;
+    }
+    .lamp.on { background: #8fbf62; box-shadow: inset 0 0 0 1px #d8f0a8, 0 0 6px #6a9a40; }
+    .lamp.warn { background: #d2a24a; box-shadow: inset 0 0 0 1px #f0d890, 0 0 6px #a07828; }
+
+    .console {
+      position: absolute;
+      left: 8px; right: 8px; bottom: 8px; top: auto;
+      width: auto;
+      height: 356px;
+      padding: 10px 14px 6px;
+      display: flex; flex-direction: row; gap: 14px;
+      overflow: hidden;
+      border-radius: 22px;
+    }
+    .deck-left {
+      flex: 0 0 210px;
+      display: flex; flex-direction: column; gap: 6px;
+      min-width: 190px;
+    }
+    .deck-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+    .console .bolt.tl { top: 5px; left: 5px; }
+    .console .bolt.tr { top: 6px; right: 5px; }
+    .console .bolt.bl { bottom: 5px; left: 6px; }
+    .console .bolt.br { bottom: 5px; right: 5px; }
+
+    .kicker {
+      font-size: 10px; letter-spacing: .16em; color: var(--amber);
+      margin: 2px 0 5px 1px;
+    }
+    .gauges {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      justify-items: center;
+    }
+    .gauge {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3a3c30, #14160f 70%);
+      border: 4px solid #8a8460;
+      box-shadow:
+        inset 0 0 0 2px #2a2c22,
+        0 3px 0 #10110c,
+        0 6px 10px rgba(0,0,0,.4);
+      overflow: hidden;
+    }
+    .gauge canvas { width: 100%; height: 100%; }
+    .read-strip {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr 1fr;
+      gap: 4px 8px;
+      padding: 2px 2px 0;
+    }
+    .read-strip div { font-size: 11px; color: var(--phos); letter-spacing: .02em; line-height: 1.15; }
+    .read-strip span { display: block; color: var(--dim); font-size: 8px; letter-spacing: .1em; }
+    .read-strip b { font-weight: normal; }
+
+    .bank {
+      display: grid;
+      grid-template-columns: 52px 1fr 52px;
+      gap: 8px 10px;
+      align-items: stretch;
+      min-height: 118px;
+    }
+    .lever {
+      position: relative;
+      touch-action: none;
+      width: 52px;
+      height: 78px;
+      border-radius: 16px;
+      background: linear-gradient(#1a1c14, #10120c);
+      border: 1px solid #6a6e54;
+      box-shadow: inset 3px 3px 8px rgba(0,0,0,.55), inset -1px -1px 0 #5a5e48;
+    }
+    .station .lever { margin: 0 auto; }
+    .slot {
+      position: absolute; left: 50%; top: 14px; bottom: 18px; width: 7px;
+      transform: translateX(-50%);
+      background: var(--slot);
+      box-shadow: inset 1px 0 0 #3a3c30, inset -1px 0 0 #0a0b08;
+    }
+    .handle {
+      position: absolute; left: 50%;
+      width: 42px; height: 28px;
+      transform: translate(-50%, -50%);
+      border-radius: 10px;
+      background: radial-gradient(circle at 35% 30%, #d2c896, #8d8458 55%, #5a5234);
+      border: 1px solid #efe6b8;
+      box-shadow:
+        inset 0 1px 0 #efe6b8,
+        0 3px 0 #2c2818,
+        2px 4px 6px rgba(0,0,0,.5);
+      cursor: grab;
+    }
+    .handle::after {
+      content: ""; position: absolute; left: 6px; right: 6px; top: 8px; height: 2px;
+      background: #5a5234;
+    }
+    .lever-label {
+      position: absolute; left: 0; right: 0; bottom: 2px;
+      text-align: center; font-size: 9px; letter-spacing: .12em; color: var(--dim);
+    }
+    .helm {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+      padding-top: 4px;
+    }
+    #wheel {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 9px solid #7a7450;
+      background: #2a2c22;
+      box-shadow:
+        inset 0 0 0 2px #c2ba88,
+        inset 0 0 0 8px #3a3c30,
+        0 5px 0 #10110c,
+        4px 8px 10px rgba(0,0,0,.5);
+      position: relative; cursor: grab;
+    }
+    #wheel::before, #wheel::after {
+      content: ""; position: absolute; background: #b7ae78;
+      box-shadow: 1px 1px 0 #3a3420;
+    }
+    #wheel::before { left: 50%; top: 8px; bottom: 8px; width: 5px; transform: translateX(-50%); }
+    #wheel::after { top: 50%; left: 8px; right: 8px; height: 5px; transform: translateY(-50%); }
+    .hub {
+      position: absolute; left: 50%; top: 50%; width: 24px; height: 24px;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: #c4b878; border: 2px solid #efe6b0;
+      box-shadow: inset -2px -2px 0 #6a6040, 0 2px 0 #2a2618;
+    }
+    .rudder-track {
+      position: relative; width: 100%; height: 36px; margin-top: 2px;
+      touch-action: none;
+      border-radius: 999px;
+      background: #1a1c14; border: 1px solid #6a6e54;
+      box-shadow: inset 2px 2px 6px rgba(0,0,0,.5);
+    }
+    .rudder-slot {
+      position: absolute; left: 10px; right: 10px; top: 50%; height: 6px;
+      transform: translateY(-50%); background: #0c0d0a;
+    }
+    .rudder-handle {
+      position: absolute; top: 50%; width: 28px; height: 28px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #efe6b8, #8d8458 60%, #4a4228);
+      border: 1px solid #d2c896;
+      box-shadow: inset 0 1px 0 #efe6b8, 0 3px 0 #2c2818, 2px 4px 6px rgba(0,0,0,.5);
+      cursor: grab;
+    }
+    .hint { color: var(--dim); font-size: 10px; line-height: 1.35; }
+    .console .hint { display: none !important; }
+    .console #torpPreview, .console #nukeReadout { display: block !important; }
+    .console #torpCountAttack, .console #mineCountAttack, .console #mineCountDrive, .console #pressureReadout, .console #mineBearingReadout { display: none !important; }
+    .console #orderReadout { display: none !important; }
+    .console #sonarReadout, .console #sonarStatus { display: block !important; font-size: 9px; line-height: 1.3; margin-top: 4px; }
+    .sonar-meter { height: 8px; margin-top: 6px; border-radius: 4px; background: #1c242c; overflow: hidden; border: 1px solid #8b97a2; }
+    .sonar-meter i { display: block; height: 100%; width: 0; background: #3dcc6a; }
+    .demo-btn { display: none !important; }
+    #matchGate {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 300px; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(6, 10, 12, .62); pointer-events: auto; padding: 18px;
+    }
+    .console { z-index: 24; }
+    #btnPing { background: #1f8a45; color: #f3fff6; border-color: #146333; }
+    #btnPassive { background: #d5dbe1; color: #1a242c; }
+    .console #throttleReadout, .console #speedReadout { display: block !important; }
+    #matchGate[hidden] { display: none; }
+    .gate-card {
+      width: min(460px, 100%); padding: 18px 18px 16px; color: #e7eef2;
+      background: #172028; border: 1px solid #8b97a2; border-radius: 8px;
+    }
+    .gate-card h1 { font-size: 22px; letter-spacing: .12em; margin-bottom: 8px; }
+    .gate-card p { font-size: 12px; line-height: 1.45; color: #c5d2da; margin-bottom: 8px; }
+    .gate-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .gate-row button { min-height: 40px; padding: 8px 12px; }
+    #btnStartMatch { background: #1f8a45; color: #f3fff6; border-color: #146333; }
+    #btnMultiplayer:disabled { opacity: .55; cursor: default; }
+    .planes-row {
+      display: grid; grid-template-columns: 58px 1fr; gap: 8px; min-height: 112px; margin-top: 4px;
+    }
+    .profile-wrap {
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: 14px;
+      border: 1px solid #6a6e54;
+      background: #10140f;
+      box-shadow: inset 2px 2px 6px rgba(0,0,0,.45);
+      overflow: hidden;
+    }
+    #profile { width: 100%; height: 100%; display: block; }
+
+    .drive-only, .attack-only { display: none; }
+    body.view-drive .drive-only { display: block; }
+    body.view-attack .attack-only { display: block; }
+    body.view-drive .bank.drive-only,
+    body.view-attack .bank.attack-throttle { display: grid; }
+    body.view-drive .drive-only .group-row,
+    body.view-attack .attack-only .group-row { display: grid; }
+    .drive-only .group-row, .attack-only .group-row { display: none; }
+
+    .contact {
+      width: 100%; text-align: left; padding: 8px 12px; margin-bottom: 6px; min-height: 40px;
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 12px; border-radius: 999px;
+    }
+    #contactList { max-height: 96px; overflow: auto; }
+    .contact.active {
+      color: #ffd0c8;
+      border-color: #a0483c;
+      background: #3a2420;
+    }
+    .contact small { display: block; color: var(--dim); }
+
+    label.field {
+      display: grid; grid-template-columns: 58px 1fr 52px; gap: 6px;
+      align-items: center; font-size: 11px; margin: 7px 0;
+    }
+    input[type="range"] {
+      width: 100%; height: 28px; appearance: none;
+      background: #12130f; border: 1px solid #5a5e48;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 28px; height: 28px;
+      background: #8d8458; border: 1px solid #d2c896;
+    }
+    .launch {
+      width: auto; min-width: 120px; margin-top: 0; padding: 8px 12px; min-height: 36px;
+      letter-spacing: .1em; color: #f0c8bc;
+      border-color: #a06050;
+      background: radial-gradient(circle at 32% 28%, #7a4036, #4a2822 68%);
+    }
+    .launch:disabled, #btnMine:disabled { opacity: .45; cursor: default; }
+    .ammo-strip b { color: #f0e0b0; }
+    .hw-btn { margin-top: 0; }
+    .group {
+      display: flex; flex-direction: column; gap: 6px;
+      min-width: 0;
+    }
+    .group-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr .9fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .station {
+      padding: 6px 8px 8px;
+      border-radius: 16px;
+      background: rgba(12, 14, 10, .28);
+      box-shadow: inset 0 0 0 1px rgba(138, 141, 112, .28);
+    }
+    .live-hdg {
+      position: absolute; left: 14px; top: 62px;
+      padding: 6px 10px; letter-spacing: .12em; font-size: 16px;
+      color: #d7e6b0; pointer-events: none;
+    }
+    #depthMap { display: block; width: 100%; height: 118px; background: #071018; border: 1px solid #2d4a3a; }
+    body.view-drive #depthMap { height: 168px; }
+    .action-read { background: #1c242c; color: #e7eef2; font-size: 9px; line-height: 1.25; padding: 4px 6px; margin-bottom: 4px; border-radius: 4px; }
+    .actions #contactList { max-height: 42px; }
+    .actions .launch, .actions .hw-btn { min-height: 26px; }
+    .actions { overflow: auto; }
+    .cmd-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .deck-main > .cmd-row { flex: 0 0 auto; }
+    .group { align-items: flex-start; }
+    .ballast-actions { flex-wrap: nowrap; }
+    .ballast-actions .hw-btn { padding: 6px 8px; font-size: 9px; min-height: 32px; }
+    .selector .mode-switch, .sonar-switch {
+      min-width: 104px; min-height: 36px; padding: 7px 12px 7px 40px; position: relative;
+      letter-spacing: .08em; text-align: left; border-radius: 10px;
+      background: linear-gradient(#2a2c22, #1a1c14);
+    }
+    .sonar-switch::before, .mode-switch::before {
+      content: ""; position: absolute; left: 8px; top: 7px;
+      width: 14px; height: 20px; border-radius: 4px;
+      background: linear-gradient(#d2c896, #8d8458);
+      border: 1px solid #efe6b8;
+      box-shadow: 0 2px 0 #2c2818;
+    }
+    .sonar-switch.passive::before, .mode-switch.easy::before { top: 12px; background: linear-gradient(#8a8668, #5a5640); }
+    .hdg-order { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .08em; }
+    #torpDepth, .hdg-order input {
+      min-height: 40px; padding: 6px 8px;
+      font: inherit; font-size: 15px; color: #d7e6b0;
+      background: #12130f; border: 1px solid #6a6e54;
+      border-radius: 999px; text-align: center;
+      user-select: text;
+    }
+    #torpDepth { width: 72px; }
+    .hdg-order input { width: 64px; }
+    .demo-btn { color: #f0e0b0; }
+    .sos-btn { border-color: #a06050; color: #f0c8bc; }
+    .sos-btn[hidden], #btnNuke:disabled { opacity: .45; }
+    #btnSubType {
+      width: 54px; height: 54px; min-height: 54px; padding: 4px;
+      border-radius: 50%;
+      font-size: 8px; line-height: 1.15; letter-spacing: .04em;
+      background: radial-gradient(circle at 35% 30%, #c8c090, #6a6444 62%, #2e2c20);
+      color: #1a1c14;
+    }
+    .easy-only { display: none; }
+    body.mode-easy .easy-only { display: flex; gap: 8px; align-items: center; }
+    body.mode-easy .sim-only { display: none !important; }
+    .easy-throttle button { min-height: 44px; min-width: 92px; }
+
+    .result {
+      position: absolute; left: 50%; top: 58px; transform: translateX(-50%);
+      padding: 7px 12px; display: none; letter-spacing: .12em;
+      font-size: 13px;
+    }
+    .result.show { display: block; }
+    .result.hit { color: #d8f0a8; }
+    .result.miss { color: #f0c2b4; }
+    .area-alert {
+      position: absolute; left: 50%; top: 132px; transform: translateX(-50%);
+      padding: 7px 12px; letter-spacing: .12em; font-size: 13px;
+      color: #ffe0a0; border-color: #a07828; pointer-events: none;
+    }
+    .area-alert[hidden] { display: none; }
+    body.area-warn .area-alert { animation: areaFlash .7s steps(2) infinite; }
+    body.area-warn #lampArea { background: #d2a24a; box-shadow: 0 0 8px #a07828; }
+    @keyframes areaFlash { 50% { opacity: .25; } }
+    .plate { border-radius: 16px; }
+    .live-hdg, .result, .area-alert { border-radius: 999px; }
+
+    @media (max-width: 980px) {
+      .console { height: 318px; }
+      .deck-left { flex: 0 0 156px; min-width: 148px; }
+      .gauge { width: 64px; height: 64px; border-width: 3px; }
+      .group-row { grid-template-columns: .7fr 1fr .9fr; gap: 8px; }
+      .hint { display: none; }
+      #btnSubType { width: 42px; height: 42px; min-height: 42px; font-size: 7px; }
+      #wheel { width: 84px; height: 84px; }
+      .lever { height: 92px; width: 46px; }
+      #contactList { max-height: 168px; }
+      .profile-wrap { height: 52px; }
+      #viewLabel { display: inline; }
+    }
+    #viewLabel { display: inline; }
+    .attack-only .launch { min-height: 32px; padding: 6px 10px; }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .topbar { top: 4px; left: 4px; right: 4px; padding: 4px 6px; }
+      .console {
+        left: 4px; right: 4px; bottom: 4px;
+        height: 46vh; max-height: 240px;
+        flex-direction: row;
+      }
+      .deck-left { flex: 0 0 168px; min-width: 150px; }
+      .gauges { grid-template-columns: repeat(4, 1fr); }
+      .gauge { width: 40px; height: 40px; border-width: 3px; }
+      .profile-wrap { height: 48px; }
+      #wheel { width: 64px; height: 64px; }
+      .bank, .planes-row { min-height: 88px; }
+      .live-hdg { top: 48px; font-size: 14px; }
+    }
+    @media (max-width: 720px) and (orientation: portrait) {
+      .topbar { top: 6px; left: 6px; right: 6px; }
+      .console {
+        left: 0; right: 0; bottom: 0;
+        height: 48vh;
+        flex-direction: column;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .deck-left { flex: 0 0 auto; width: 100%; min-width: 0; }
+      .deck-main { min-width: 0; }
+      .gauges { grid-template-columns: repeat(4, 1fr); }
+      .gauge { width: 52px; height: 52px; }
+      .profile-wrap { height: 56px; }
+      .group-row { grid-template-columns: 1fr; }
+      #wheel { width: 76px; height: 76px; }
+      .bank { grid-template-columns: 52px 1fr 52px; min-height: 120px; }
+      .live-hdg { top: 54px; left: 8px; }
+      .result { top: 54px; }
+    }
+    @media (max-width: 420px) {
+      .selector button { padding: 10px 8px; letter-spacing: .08em; }
+      .read-strip div { font-size: 12px; }
+      .cmd-row { gap: 6px; }
+    }
+
+    html, body { background: #050b12; color: #d5e2ea; }
+    body::before, body::after { opacity: .04; }
+    .topbar.plate { background-image: none; }
+    .topbar {
+      top: 0; left: 0; right: 0;
+      border-radius: 0;
+      background: #0b1218;
+      border: 0;
+      border-bottom: 1px solid #243140;
+      box-shadow: none;
+      padding: 8px 14px;
+      min-height: 42px;
+    }
+    .topbar .bolt { display: none; }
+    .brandline {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      letter-spacing: .12em; font-size: 12px; color: #d7e6ef;
+    }
+    .brandline b { color: #f2f7fb; font-weight: normal; }
+    .brandline span { color: #8aa0b0; }
+    .selector button, .hw-btn, .launch, .sos-btn, #btnSubType {
+      border-radius: 4px;
+      background: #d5dbe1;
+      color: #1a242c;
+      border: 1px solid #8d99a4;
+      box-shadow: inset 0 1px 0 #fff, 0 2px 0 #6d7882;
+      min-height: 32px;
+      padding: 6px 8px;
+      font-size: 10px;
+    }
+    .selector button.active { background: #1d6b3a; color: #eafff1; }
+    .console {
+      left: 0; right: 0; bottom: 0;
+      height: 220px;
+      padding: 8px 10px 10px;
+      gap: 8px;
+      border-radius: 0;
+      background: #10161c;
+      border: 0;
+      border-top: 1px solid #2a3844;
+      box-shadow: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+    .console-main {
+      display: grid;
+      grid-template-columns: 1.3fr 1.65fr 1.55fr 1.2fr;
+      gap: 8px;
+      min-height: 0;
+    }
+    .switch-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .switch-row button { width: 100%; min-height: 34px; margin: 0; }
+    .console .bolt { display: none; }
+    .panel {
+      background: linear-gradient(#e7edf1, #c5ced6);
+      color: #1b242c;
+      border: 1px solid #8b97a2;
+      border-radius: 6px;
+      box-shadow: inset 0 1px 0 #fff, 0 2px 0 #6a7580;
+      padding: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .panel .kicker { color: #31404c; letter-spacing: .06em; margin-bottom: 4px; font-size: 9px; white-space: nowrap; }
+    .panel { padding: 6px; }
+    .statusbox { white-space: nowrap; font-size: 10px; min-height: 72px; }
+    .panel .hint, .panel .read-strip span { color: #3d4c58; }
+    .panel .read-strip div, .panel .read-strip b { color: #142028; }
+    .gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; justify-items: center; align-items: center; }
+    .gauge { width: min(100%, 78px); max-width: 78px; height: auto; aspect-ratio: 1; border: 3px solid #3d6a48; background: #07140c; box-shadow: inset 0 0 0 1px #1d3a28, 0 2px 0 #08110c; }
+    .helm-board { display: grid; grid-template-columns: 48px 1fr 48px; grid-template-rows: auto auto; gap: 6px 10px; align-items: center; }
+    .helm-board .lever { height: 92px; }
+    .helm-board .lever { justify-self: center; }
+    .helm-board #btnProp { grid-column: 2; grid-row: 1; width: 100%; min-height: 42px; }
+    .helm-board .rudder-track { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 34px; }
+    .helm-board .rudder-handle { width: 28px; height: 28px; }
+    .gauges figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .gauges figcaption { font-size: 9px; letter-spacing: .06em; color: #31404c; }
+    .gauge-caps { display: none; }
+    .helm-caps { display: grid; grid-template-columns: 48px 48px 1fr; gap: 8px; font-size: 9px; letter-spacing: .06em; color: #31404c; text-align: center; margin-bottom: 4px; }
+    .helm-stack { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr); gap: 10px; align-items: end; }
+    .console .lever { height: 92px; width: 46px; border-radius: 12px; background: #243038; }
+    .console .handle { width: 38px; height: 20px; border-radius: 7px; }
+    .console .lever-label { display: none; }
+    .schem-depth { white-space: nowrap; overflow: hidden; font-size: 10px; }
+    .helm-rudder { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+    .console #wheel { width: 78px; height: 78px; border-width: 7px; }
+    .console .rudder-track { width: 100%; height: 30px; margin: 0; }
+    .console .rudder-handle { width: 24px; height: 24px; }
+    .helm-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; margin-top: 6px; }
+    .hdg-order { display: flex; align-items: center; gap: 4px; font-size: 9px; min-width: 0; }
+    .hdg-order input, .console #headingOrder { width: 40px; min-height: 26px; font-size: 12px; border-radius: 4px; padding: 2px 4px; color: #142028; background: #f4f7f9; border: 1px solid #8b97a2; }
+    .helm-order .hw-btn { min-height: 26px; padding: 4px 8px; margin: 0; }
+    .plane-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 4px; }
+    .plane-row button { min-height: 24px; min-width: 0; padding: 2px 0; font-size: 8px; }
+    .plane-row button.active, .switch-row button.active { background: #1d6b3a; color: #eafff1; }
+    .profile-wrap { height: 112px; flex-basis: 112px; border-radius: 4px; background: #d5e4ea; border: 1px solid #8b97a2; box-shadow: none; }
+    .actions .launch, .actions .hw-btn { min-height: 32px; }
+    .console { height: 340px; }
+    #matchGate { bottom: 340px; }
+    .schem-depth { font-size: 11px; color: #1b242c; margin-bottom: 4px; }
+    .statusbox {
+      background: #1c242c; color: #e7eef2; border-radius: 4px;
+      padding: 8px; font-size: 11px; line-height: 1.55; min-height: 108px;
+      box-shadow: inset 0 0 0 1px #0c1218;
+    }
+    .statusbox b { color: #f4f8fb; font-weight: normal; }
+    .statusbox > div:nth-child(n+4) { display: none; }
+    .statusbox > .hp-line { display: block; font-size: 10px; line-height: 1.25; }
+    #btnProp.cut { background: #6a3030; color: #ffd0c8; }
+    .dial-read { display: none; }
+    .actions { display: flex; flex-direction: column; gap: 4px; overflow: auto; }
+    .actions .action-read { max-height: 52px; overflow: hidden; }
+    .actions .launch, .actions .hw-btn { min-height: 28px; padding: 4px 8px; }
+    .actions .launch, .actions .hw-btn, .actions .sos-btn { width: 100%; margin: 0; }
+    #btnLaunch { background: #c44532; color: #fff; border-color: #8d2d20; }
+    #btnMine { background: #d08a2a; color: #1b1408; border-color: #8d5c14; }
+    #btnNuke { background: #c9a227; color: #1b1606; border-color: #8a7014; }
+    #btnSos, #btnRevive { background: #d9dee3; color: #1a242c; }
+    #btnSonarMode, #btnControlMode, #btnIntercept, #btnProp { width: 100%; min-width: 0; margin-top: 0; }
+    #btnSonarMode, #btnControlMode { padding: 6px 6px 6px 28px; text-align: center; }
+    #btnSonarMode::before, #btnControlMode::before { left: 6px; top: 6px; width: 12px; height: 16px; }
+    #btnSonarMode { background: #1f8a45; color: #f3fff6; border-color: #146333; }
+    #btnSonarMode.passive { background: #d5dbe1; color: #1a242c; }
+    #btnControlMode { background: #24303a; color: #e7eef2; border-color: #12181e; }
+    #btnControlMode.easy { background: #d5dbe1; color: #1a242c; }
+    .console .hint { display: none !important; }
+    .console #nukeReadout { display: block !important; }
+    .panel .read-strip { margin-top: 4px; }
+    .topbar { flex-wrap: wrap; }
+    #viewLabel { color: #d7e6ef; letter-spacing: .08em; }
+    .live-hdg, .result, .area-alert { background: rgba(8, 16, 22, .82); color: #d7f5c8; }
+    .attack-only, .drive-only { display: none; }
+    body.view-drive .drive-only, body.view-attack .attack-only { display: block; }
+    #contactList { max-height: 72px; overflow: auto; }
+    .contact { min-height: 28px; padding: 3px 6px; margin-bottom: 3px; font-size: 9px; }
+    .contact small { display: none; }
+    .statusbox { min-height: 54px; padding: 6px; }
+    .easy-throttle { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .easy-throttle button { min-width: 0; min-height: 28px; flex: 1 1 30%; padding: 4px; }
+    .easy-throttle button.active { outline: 2px solid #d7c27a; }
+    .panel { overflow: hidden; }
+    .contact { background: #eef3f6; color: #1a242c; border-radius: 4px; white-space: nowrap; overflow: hidden; }
+    .console .contact span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .console #torpDepth { width: 52px; min-height: 24px; border-radius: 4px; color: #142028; background: #f4f7f9; border: 1px solid #8b97a2; font-size: 12px; }
+    .console label.field { grid-template-columns: 42px 52px 16px; margin: 4px 0; }
+    @media (max-width: 1100px) {
+      .console { height: 320px; padding: 6px; gap: 6px; }
+      #matchGate { bottom: 320px; }
+      .gauge { width: min(100%, 70px); max-width: 70px; height: auto; }
+      .console .lever { height: 96px; width: 40px; }
+      .console #wheel { width: 64px; height: 64px; border-width: 6px; }
+      #depthMap { height: 128px; }
+      .selector button { min-height: 28px; padding: 4px 7px; }
+      .helm-caps { font-size: 7px; }
+      #btnSonarMode, #btnControlMode, #btnIntercept { min-height: 26px; font-size: 9px; padding: 4px; }
+    }
+    @media (max-width: 760px) {
+      #matchGate { bottom: 52vh; }
+      .console { height: 58vh; overflow: auto; }
+      .console .lever { height: 72px; }
+      #depthMap, body.view-drive #depthMap { height: 92px; }
+      .console-main { grid-template-columns: 1fr 1fr; }
+      .switch-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .gauge { width: 68px; height: 68px; }
+      .gauges, .gauge-caps { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 980px) {
+      #viewLabel { display: inline; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .console { height: 46vh; max-height: 220px; }
+    }
+    @media (max-width: 720px) and (orientation: portrait) {
+      .console { height: 46vh; flex-direction: unset; }
+    }
+  </style>
+</head>
+<body class="view-drive mode-full">
+  <div id="crt"><canvas id="scope"></canvas></div>
+  <div id="matchGate">
+    <div class="gate-card">
+      <h1>NUCLEAR BLUFF</h1>
+      <p id="gateTitle">SONAR MATCH</p>
+      <p id="gateBody">Single player. You command one boat, with three friendly bots on your side and four enemy bots against you. Read contacts by sonar and complete a nuclear launch inside enemy shore range.</p>
+      <div class="gate-row">
+        <button id="btnGateRole" type="button">ROLE BALANCED</button>
+        <button id="btnGateMode" type="button">FULL</button>
+        <button id="btnStartMatch" type="button">START SINGLE PLAYER</button>
+        <button id="btnMultiplayer" type="button" disabled>MULTIPLAYER COMING SOON</button>
+      </div>
+      <p>Helm, ping, passive listen, torpedo launch, throttle, and the depth map stay on the console below. The boat starts at SLOW, 6 knots.</p>
+    </div>
+  </div>
+
+  <div class="hud">
+    <header class="topbar plate">
+      <div class="brandline">
+        <b>NUCLEAR BLUFF</b>
+        <span>|</span>
+        <span>MATCH: SINGLE PLAYER 4v4</span>
+        <span>|</span>
+        <span>ROLE: <b id="typeReadout">BALANCED</b></span>
+        <span>|</span>
+        <span id="viewLabel">AWAITING ORDERS, CAPTAIN!</span>
+      </div>
+      <div class="selector">
+        <button id="btnDrive" class="active">DRIVING</button>
+        <button id="btnAttack">ATTACK</button>
+        <button id="btnDemo" class="demo-btn" type="button">DEMO</button>
+        <button id="btnPropDemo" class="demo-btn" type="button">PROP</button>
+        <button id="btnSound" type="button">SOUND ON</button>
+        <button id="btnSubType" type="button">BAL</button>
+      </div>
+      <div class="status">
+        <span class="lamp on"></span>
+        <span class="lamp on" id="lampSonar"></span>
+        <span class="lamp" id="lampTube"></span>
+        <span class="lamp" id="lampArea"></span>
+      </div>
+    </header>
+
+    <div class="result plate" id="resultBanner">STANDBY</div>
+    <div class="live-hdg plate" id="liveHeading">HDG 000 DEG</div>
+    <div class="live-hdg plate" id="damageReadout" style="top: 96px">DAMAGE —</div>
+    <div class="area-alert plate" id="areaAlert" hidden>CONTACT ENTERING AREA</div>
+    <aside class="console plate">
+      <div class="console-main">
+      <section class="panel">
+        <div class="kicker">DIALS</div>
+        <div class="gauges">
+          <figure><div class="gauge"><canvas id="gDepth"></canvas></div><figcaption>DEPTH</figcaption></figure>
+          <figure><div class="gauge"><canvas id="gSpeed"></canvas></div><figcaption>SPEED</figcaption></figure>
+          <figure><div class="gauge"><canvas id="gHeading"></canvas></div><figcaption>HDG</figcaption></figure>
+          <figure><div class="gauge"><canvas id="gPressure"></canvas></div><figcaption>MINES</figcaption></figure>
+        </div>
+        <div class="read-strip dial-read" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div><span>HEADING</span><b id="headingReadout">+42 DEG</b></div>
+          <div><span>SPEED</span><b id="speedReadout">6 KT</b></div>
+          <div><span>SENSOR</span><b id="sensorReadout">8.5 KM</b></div>
+          <div><span>DEPTH</span><b id="depthReadout">138 M</b></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="kicker">HELM</div>
+        <div class="helm-caps"><span>THROTTLE</span><span>PROP</span><span>DEPTH</span></div>
+        <div class="helm-board">
+          <div class="lever sim-only" id="throttleLever" title="Throttle">
+            <div class="slot"></div>
+            <div class="handle" id="throttleHandle"></div>
+            <div class="lever-label">THR</div>
+          </div>
+          <button class="hw-btn" id="btnProp" type="button">PROP ON</button>
+          <div class="lever sim-only" id="depthLever" title="Depth">
+            <div class="slot"></div>
+            <div class="handle" id="depthHandle"></div>
+            <div class="lever-label">DEP</div>
+          </div>
+          <div class="rudder-track" id="rudderLever" title="Steering">
+            <div class="rudder-slot"></div>
+            <div class="rudder-handle" id="rudderHandle"></div>
+          </div>
+        </div>
+        <div class="easy-throttle">
+          <button id="btnRev" type="button">REVERSE</button>
+          <button id="btnStop" type="button">STOP</button>
+          <button id="btnFwd" type="button">FORWARD</button>
+        </div>
+        <div class="hint" id="throttleReadout">SLOW  6 KT</div>
+        <div class="sim-only">
+          <div class="helm-order">
+            <label class="hdg-order">HDG
+              <input id="headingOrder" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" value="0" />
+            </label>
+            <button class="hw-btn" id="btnSteer" type="button">STEER</button>
+          </div>
+          <span class="hint" id="orderReadout">NO ORDER</span>
+          <div class="lever sim-only" id="flapLever" title="Planes" hidden>
+            <div class="slot"></div>
+            <div class="handle" id="flapHandle"></div>
+            <div class="lever-label">PLN</div>
+          </div>
+          <span class="hint" id="flapReadout">LEVEL</span>
+          <span class="hint" id="rudderReadout">RUDDER MIDSHIPS</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="kicker">DEPTH MAP</div>
+        <canvas id="depthMap"></canvas>
+        <div class="attack-only">
+          <div id="contactList"></div>
+          <label class="field sim-only">DEPTH
+            <input id="torpDepth" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" value="120" />
+            <span>M</span>
+          </label>
+          <div class="hint" id="nukeReadout">OUTSIDE LAUNCH RANGE</div>
+        </div>
+      </section>
+
+      <section class="panel actions">
+        <div class="kicker">ACTIONS</div>
+        <div class="action-read">
+          <div id="torpPreview">NO LOCK</div>
+          <div>TORPEDOES <b id="torpCountReadout">5</b> · MINES <b id="mineCountReadout">6</b></div>
+          <div class="hp-line" id="ownHpReadout">OWN HULL 0 / 3</div>
+          <div class="hp-line" id="contactHpReadout">TARGET HULL —</div>
+          <div id="torpCountAttack" hidden>TORPEDOES: 5 / 5</div>
+          <div id="mineCountAttack" hidden>MINES: 6 / 6</div>
+          <div id="pressureReadout" hidden>CLEAR</div>
+          <div id="mineBearingReadout" hidden>—</div>
+          <div id="mineCountDrive" hidden>MINES 6 / 6</div>
+        </div>
+        <button class="launch" id="btnLaunch">TORPEDO LAUNCH</button>
+        <button class="hw-btn" id="btnPing" type="button">ACTIVE PING</button>
+        <button class="hw-btn" id="btnPassive" type="button">PASSIVE LISTEN</button>
+        <button class="hw-btn" id="btnMine">LAY MINE</button>
+        <button class="launch" id="btnNuke" type="button" disabled>ARM NUCLEAR</button>
+        <button id="btnSos" class="sos-btn" type="button" hidden>SOS</button>
+        <button id="btnRevive" class="sos-btn" type="button" hidden>REVIVE</button>
+        <div class="hint" id="sosHint">SOS / REVIVE</div>
+        <div id="sonarReadout">ACTIVE SONAR</div>
+        <div class="sonar-meter"><i id="sonarFill"></i></div>
+        <div id="sonarStatus">STANDBY</div>
+      </section>
+      </div>
+      <div class="switch-row">
+        <button class="sonar-switch" id="btnSonarMode" type="button">ACTIVE</button>
+        <button id="btnControlMode" class="mode-switch" type="button">FULL</button>
+        <button class="hw-btn" id="btnIntercept">INTERCEPT</button>
+        <button id="btnRise" class="sim-only" type="button">RISE</button>
+        <button id="btnLevel" class="sim-only active" type="button">LEVEL</button>
+        <button id="btnDive" class="sim-only" type="button">DIVE</button>
+      </div>
+
+      <div hidden>
+        <div class="lever" id="throttleLeverAtk"><div class="slot"></div><div class="handle" id="throttleHandleAtk"></div></div>
+        <div class="rudder-track" id="rudderLeverAtk"><div class="rudder-slot"></div><div class="rudder-handle" id="rudderHandleAtk"></div></div>
+        <span id="rudderReadoutAtk">RUDDER MIDSHIPS</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("scope");
+    const ctx = canvas.getContext("2d");
+    const THROTTLE = [
+      { name: "REV", kt: -12 },
+      { name: "STOP", kt: 0 },
+      { name: "SLOW", kt: 6 },
+      { name: "STD", kt: 12 },
+      { name: "FULL", kt: 18 },
+    ];
+
+    let view = "drive";
+    let rangeKm = 8;
+    let viewKm = 3.4;
+    function scopeScaleKm() { return Math.min(rangeKm, viewKm); }
+    let heading = 0;
+    let sweep = 0;
+    let throttleIdx = 2;
+    let propOn = true;
+    let boatSpeed = 6;
+    const profileSeen = new Map();
+    let depth = 138;
+    let orderedDepth = 138;
+    let planes = 0;
+    let pitch = 0;
+    let depthRate = 0;
+    let rudder = 0;
+    let rudderOrder = 0;
+    let yawRate = 0;
+    let wheelAngle = 0;
+    let intercept = false;
+    let orderedHeading = null;
+    let sonarMode = "active";
+    let pingAge = 99;
+    const SOUND_KMPS = 3.4;
+    const SONAR_LISTEN_PAD = 1.15;
+    const SONAR_COOLDOWN = 1.7;
+    let sonarPhase = "idle";
+    let sonarAge = 0;
+    let pingSerial = 0;
+    const sonarMark = new Map();
+    const echoHeard = new Set();
+    let matchPhase = "briefing";
+    var sound = { ctx: null, master: null, muted: false, engine: null, engineGain: null };
+    let enemyNukeTimer = 0;
+    let passiveToneAge = 0;
+    let lastTs = 0;
+    let selectedId = null;
+    let ownShots = [];
+    let spentTrails = [];
+    let torpedo = null;
+    let trail = [];
+    let impact = null;
+    let bannerTimer = 0;
+    let contactListKey = "";
+    const LAYER_MINE_CAP = 4;
+    const SUB_TYPES = {
+      recon: { id: "recon", name: "SONAR / RECON", torps: 4, mines: 4, active: 10, passive: 6.2, quiet: true },
+      attack: { id: "attack", name: "ATTACK", torps: 6, mines: 4, active: 8, passive: 4.5, quiet: true },
+      repair: { id: "repair", name: "REPAIR", torps: 4, mines: 5, active: 7.5, passive: 4.8, quiet: false },
+      mine: { id: "mine", name: "MINE WARFARE", torps: 4, mines: 8, active: 7, passive: 4.2, quiet: false },
+      balanced: { id: "balanced", name: "BALANCED", torps: 5, mines: 6, active: 8.5, passive: 5, quiet: true },
+    };
+    const TYPE_ORDER = ["recon", "attack", "repair", "mine", "balanced"];
+    let torpCount = 5;
+    let mineCount = 6;
+    const seenInside = new Map();
+    let areaPrimed = false;
+    let areaAlert = null;
+    let boundaryWarn = 0;
+    const MAP_SCALE = 2;
+    const PATROL_X = 5.2 * MAP_SCALE;
+    let enemyLaunchTimer = 14;
+    let layerTimer = 8;
+    const own = { x: 0, y: -4.05 * MAP_SCALE, hits: 0, downed: false, sunk: false, immobilized: false, wreckX: 0, wreckY: 0, subType: "balanced" };
+    let sosSent = false;
+    let nukeArmed = false;
+    let forcePropHit = false;
+    let terrainCool = 0;
+    let terrainFlash = null;
+    let ownDamageHold = 0;
+    const NUKE_RANGE = 2.4 * MAP_SCALE;
+    const ENEMY_SHORE_Y = 6.6 * MAP_SCALE;
+    const FRIENDLY_SHORE_Y = -6.6 * MAP_SCALE;
+    const HOME_BASE = { x: 0, y: -5.45 * MAP_SCALE, r: 0.5 * MAP_SCALE };
+    let homeInside = false;
+    const rocks = [
+      { x: 0.9, y: 2.4, r: 0.32 },
+      { x: -1.5, y: 3.1, r: 0.36 },
+      { x: 1.7, y: -2.2, r: 0.28 },
+      { x: -0.7, y: -3.0, r: 0.34 },
+      { x: 2.6, y: 0.2, r: 0.24 },
+      { x: -2.4, y: 0.8, r: 0.26 },
+    ].map((r) => ({ x: r.x * MAP_SCALE, y: r.y * MAP_SCALE, r: r.r * MAP_SCALE }));
+    const valleys = [
+      { x: -0.2, y: 1.4, r: 0.7 },
+      { x: 1.2, y: -1.1, r: 0.55 },
+      { x: -2.0, y: -1.6, r: 0.6 },
+    ].map((v) => ({ x: v.x * MAP_SCALE, y: v.y * MAP_SCALE, r: v.r * MAP_SCALE }));
+    const HULL_LEN = 0.18;
+    const HULL_DRAFT = 14;
+    const contacts = [
+      { id: "F-11", kind: "friendly", hull: "sub", type: "recon", x: -1.4, y: -5.15, heading: 0, speed: 6, depth: 120, label: "FRIENDLY RECON", sonarMode: "passive", sonarTimer: 8, propOn: true, torps: 4, fireCool: 10 },
+      { id: "F-12", kind: "friendly", hull: "sub", type: "attack", x: -0.6, y: -5.25, heading: 0, speed: 6, depth: 120, label: "FRIENDLY ATTACK", sonarMode: "passive", sonarTimer: 7, propOn: true, torps: 6, fireCool: 8 },
+      { id: "F-13", kind: "friendly", hull: "sub", type: "repair", x: 1.3, y: -5.15, heading: 0, speed: 6, depth: 120, label: "FRIENDLY REPAIR", sonarMode: "passive", sonarTimer: 6, propOn: true, torps: 4, fireCool: 12 },
+      { id: "E-21", kind: "hostile", hull: "sub", type: "recon", x: -1.4, y: 5.15, heading: 180, speed: 8, depth: 120, label: "ENEMY RECON", sonarMode: "passive", sonarTimer: 9, propOn: true, torps: 4, fireCool: 11 },
+      { id: "E-22", kind: "hostile", hull: "sub", type: "attack", x: -0.5, y: 5.25, heading: 180, speed: 10, depth: 120, label: "ENEMY ATTACK", sonarMode: "active", sonarTimer: 7, propOn: true, torps: 6, fireCool: 7 },
+      { id: "E-23", kind: "hostile", hull: "sub", type: "mine", x: 0.6, y: 5.15, heading: 180, speed: 6, depth: 120, label: "ENEMY MINE", role: "minelayer", sonarMode: "passive", sonarTimer: 5, propOn: true, torps: 4, fireCool: 13 },
+      { id: "E-24", kind: "hostile", hull: "sub", type: "balanced", x: 1.4, y: 5.05, heading: 180, speed: 8, depth: 120, label: "ENEMY BALANCED", sonarMode: "passive", sonarTimer: 8, propOn: true, torps: 5, fireCool: 9 },
+    ];
+    const mines = [
+      { id: "M-01", x: 0.55 * MAP_SCALE, y: 0.85 * MAP_SCALE, depth: 120, age: 9, clearOfLayer: true },
+      { id: "M-02", x: -0.9 * MAP_SCALE, y: 1.4 * MAP_SCALE, depth: 140, age: 9, clearOfLayer: true },
+    ];
+    const CONTACT_START = contacts.map((c) => ({ ...c }));
+    const MINE_START = mines.map((m) => ({ ...m }));
+    const mineBlasts = [];
+    const mineMark = new Map();
+    const MINE_TRIGGER = 0.26;
+    const MINE_ARM = 1.2;
+    const MINE_DETECT_KM = 0.4;
+    const launchPings = [];
+    const enemyShots = [];
+    const allyShots = [];
+    const ownWake = [];
+    const TORP_TURN = 62;
+    const SEEKER_CONE = 100;
+    const NOISE_RANGE = 4.2;
+    const HOME_CORRECT_DEG = 100;
+    const WAKE_LIFE = 16;
+    const THERMOCLINE_M = 78;
+    const pingFlash = new Map();
+    const TORP_MK48 = {
+      id: "mk48", name: "MK 48", launchKt: 16, cruiseKt: 40, attackKt: 55, accel: 11,
+      rangeKm: 8.4, maxDepth: 800, minDepth: 18, seekerDeg: 100, vertDeg: 32, turn: 42,
+      climb: 9.5, depthLag: 1.35, wake: 0.72, rangePublic: "38 km at 55 kt / 50 km at 40 kt",
+    };
+    const TORP_DM2A4 = {
+      id: "dm2a4", name: "DM2A4", launchKt: 14, cruiseKt: 35, attackKt: 50, accel: 8,
+      rangeKm: 9.6, maxDepth: 300, minDepth: 16, seekerDeg: 100, vertDeg: 24, turn: 34,
+      climb: 7.4, depthLag: 1.05, wake: 1, rangePublic: "50 km at 50 kt",
+    };
+    const TORP_SPEED = 40, TORP_RANGE = 8.4, HIT_RADIUS = 0.22;
+    const HULL_WIDTH = 0.12, PROX_MARGIN = 0.04;
+    const PROX_RADIUS = HULL_WIDTH + PROX_MARGIN;
+    const SHIP_MOVE = 22, TORP_MOVE = 36;
+    const C22_START = { id: "C-22", kind: "unknown", hull: "sub", type: "balanced", x: 2.4, y: -1.8, heading: 20, speed: 8, depth: 120, label: "SUB?" };
+    let demoTimer = 0;
+    let demoArmed = false;
+    let demoRun = false;
+    let demoFollowUp = 0;
+    let controlMode = "full";
+
+    const wrap = (b) => ((b % 360) + 360) % 360;
+    const rad = (d) => d * Math.PI / 180;
+    const deg = (r) => r * 180 / Math.PI;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function signedHeading(h) {
+      let s = Math.round(wrap(h));
+      if (s > 180) s -= 360;
+      return s;
+    }
+    function fmtHeading(h) {
+      const s = signedHeading(h);
+      return (s > 0 ? "+" : "") + s + " DEG";
+    }
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(innerWidth * dpr);
+      canvas.height = Math.floor(innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ["gHeading", "gDepth", "gSpeed", "gPressure", "depthMap"].forEach((id) => {
+        const c = document.getElementById(id);
+        const r = c.getBoundingClientRect();
+        c.width = Math.max(40, Math.floor(r.width * dpr));
+        c.height = Math.max(40, Math.floor(r.height * dpr));
+      });
+    }
+    function scopeMetrics() {
+      const w = innerWidth, h = innerHeight;
+      const top = document.querySelector(".topbar").getBoundingClientRect().bottom + 6;
+      const deckTop = document.querySelector(".console").getBoundingClientRect().top - 6;
+      const scopeH = Math.max(180, deckTop - top);
+      const panel = document.querySelector(".depth-panel");
+      const inset = panel ? panel.getBoundingClientRect().width + 8 : 0;
+      const cx = (w - inset) * 0.5;
+      const cy = top + scopeH * 0.5;
+      const radius = Math.min((w - inset) * 0.46, scopeH * 0.46);
+      return { w, h, cx, cy, radius };
+    }
+    function rayToEdge(cx, cy, ang, w, h) {
+      const dx = Math.sin(ang), dy = -Math.cos(ang);
+      let t = Infinity;
+      if (dx > 1e-6) t = Math.min(t, (w - 1 - cx) / dx);
+      if (dx < -1e-6) t = Math.min(t, (1 - cx) / dx);
+      if (dy > 1e-6) t = Math.min(t, (h - 1 - cy) / dy);
+      if (dy < -1e-6) t = Math.min(t, (1 - cy) / dy);
+      return { x: cx + dx * t, y: cy + dy * t, t };
+    }
+    function relContact(c) {
+      const dx = c.x - own.x, dy = c.y - own.y;
+      return { range: Math.hypot(dx, dy), bearing: wrap(deg(Math.atan2(dx, dy))) };
+    }
+    function worldToScope(x, y, radius) {
+      const dx = x - own.x, dy = y - own.y;
+      const range = Math.hypot(dx, dy);
+      const bearing = wrap(deg(Math.atan2(dx, dy)));
+      const rel = rad(bearing - heading);
+      const r = (range / scopeScaleKm()) * radius;
+      return { x: Math.sin(rel) * r, y: -Math.cos(rel) * r, range };
+    }
+    function segmentHits(x1, y1, x2, y2, tx, ty, radius) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      let u = 0;
+      if (len2 > 1e-9) u = clamp(((tx - x1) * dx + (ty - y1) * dy) / len2, 0, 1);
+      return Math.hypot(tx - (x1 + dx * u), ty - (y1 + dy * u)) <= radius;
+    }
+    function depthBand(targetDepth, shotDepth) {
+      if (targetDepth <= 8) return shotDepth <= 18;
+      return Math.abs(shotDepth - targetDepth) <= 28;
+    }
+    function torpedoSpec(kind) {
+      return kind === "dm2a4" ? TORP_DM2A4 : TORP_MK48;
+    }
+    function playerTorpedoKind() {
+      return own.subType === "attack" || own.subType === "balanced" ? "mk48" : "dm2a4";
+    }
+    function enemyTorpedoKind(ship) {
+      return ship && ship.type === "attack" ? "mk48" : "dm2a4";
+    }
+    function shotRange(shot) {
+      return (shot && shot.spec ? shot.spec.rangeKm : TORP_RANGE);
+    }
+
+    function solveTorpedo(target, course, shotDepth) {
+      let tx = 0, ty = 0;
+      let cx = target.x - own.x, cy = target.y - own.y;
+      const stepT = 0.05;
+      const spec = torpedoSpec(playerTorpedoKind());
+      const maxT = (spec.rangeKm / spec.attackKt) * 3600 / TORP_MOVE;
+      let closest = Infinity;
+      for (let t = 0; t <= maxT; t += stepT) {
+        const dist = Math.hypot(cx - tx, cy - ty);
+        closest = Math.min(closest, dist);
+        if (dist <= PROX_RADIUS) {
+          if (!depthBand(target.depth, shotDepth)) return { hit: false, reason: "DEPTH", closest, time: t };
+          return { hit: true, reason: "HIT", closest, time: t };
+        }
+        tx += Math.sin(rad(course)) * (spec.attackKt / 3600) * stepT * TORP_MOVE;
+        ty += Math.cos(rad(course)) * (spec.attackKt / 3600) * stepT * TORP_MOVE;
+        cx += Math.sin(rad(target.heading)) * (target.speed / 3600) * stepT * SHIP_MOVE;
+        cy += Math.cos(rad(target.heading)) * (target.speed / 3600) * stepT * SHIP_MOVE;
+      }
+      if (!depthBand(target.depth, shotDepth)) return { hit: false, reason: "DEPTH", closest, time: maxT };
+      return { hit: false, reason: "TRACK", closest, time: maxT };
+    }
+
+    function drawRoom(w, h) {
+      ctx.fillStyle = "#0c120e";
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function shoreDistance() {
+      return Math.max(0, ENEMY_SHORE_Y - own.y);
+    }
+    function hitsRock(x, y) {
+      return rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + HULL_LEN);
+    }
+    function enemyShoreLine(x) {
+      return ENEMY_SHORE_Y + 0.35 + Math.sin(x * 1.7 / MAP_SCALE) * 0.25;
+    }
+    function friendlyShoreLine(x) {
+      return FRIENDLY_SHORE_Y - 0.35 + Math.cos(x * 1.4 / MAP_SCALE) * 0.22;
+    }
+    function randBetween(a, b) {
+      return a + Math.random() * (b - a);
+    }
+    function spawnClear(x, y) {
+      if (Math.abs(x) > PATROL_X - 0.7) return false;
+      if (y > enemyShoreLine(x) - 0.85 || y < friendlyShoreLine(x) + 0.85) return false;
+      if (hitsRock(x, y)) return false;
+      return true;
+    }
+    function randomSpawn(yMin, yMax, taken, gap) {
+      for (let i = 0; i < 48; i++) {
+        const x = randBetween(-(PATROL_X - 0.9), PATROL_X - 0.9);
+        const y = randBetween(yMin, yMax);
+        if (!spawnClear(x, y)) continue;
+        if (taken.some((p) => Math.hypot(p.x - x, p.y - y) < gap)) continue;
+        return { x, y };
+      }
+      return { x: randBetween(-2, 2), y: (yMin + yMax) / 2 };
+    }
+    function placeSpawns() {
+      const taken = [];
+      const friendlyMin = FRIENDLY_SHORE_Y + 1.3;
+      const friendlyMax = FRIENDLY_SHORE_Y + NUKE_RANGE - 0.45;
+      const enemyMin = ENEMY_SHORE_Y - NUKE_RANGE + 0.45;
+      const enemyMax = ENEMY_SHORE_Y - 1.3;
+      const ownSpot = randomSpawn(friendlyMin, friendlyMax, taken, 1.15);
+      own.x = ownSpot.x;
+      own.y = ownSpot.y;
+      taken.push(ownSpot);
+      const enemyAnchor = randomSpawn(enemyMin, enemyMax, [], 1.15);
+      for (const c of contacts) {
+        const friendly = c.kind === "friendly";
+        const anchor = friendly ? ownSpot : enemyAnchor;
+        let spot = null;
+        for (let i = 0; i < 36; i++) {
+          const x = clamp(anchor.x + randBetween(-2.2, 2.2), -(PATROL_X - 0.9), PATROL_X - 0.9);
+          const y = clamp(anchor.y + randBetween(-1.1, 1.1), friendly ? friendlyMin : enemyMin, friendly ? friendlyMax : enemyMax);
+          if (!spawnClear(x, y)) continue;
+          if (taken.some((p) => Math.hypot(p.x - x, p.y - y) < 0.7)) continue;
+          spot = { x, y };
+          break;
+        }
+        if (!spot) spot = randomSpawn(friendly ? friendlyMin : enemyMin, friendly ? friendlyMax : enemyMax, taken, 0.7);
+        c.x = spot.x;
+        c.y = spot.y;
+        c.heading = friendly ? 0 : 180;
+        taken.push(spot);
+      }
+    }
+    function seabedAt(x, y) {
+      let bed = 362;
+      const gap = Math.min(enemyShoreLine(x) - y, y - friendlyShoreLine(x));
+      if (gap < 1.5) bed = Math.min(bed, 24 + Math.max(0, gap) * 220);
+      for (const r of rocks) {
+        const d = Math.hypot(x - r.x, y - r.y);
+        if (d < r.r * 3.4) bed = Math.min(bed, 210 + d * 70);
+      }
+      for (const v of valleys) {
+        const d = Math.hypot(x - v.x, y - v.y);
+        if (d < v.r) bed = Math.min(bed, 280 + d * 40);
+      }
+      return bed;
+    }
+    function shorePenetration(x, y, hdg) {
+      const samples = [0, HULL_LEN, -HULL_LEN * 0.7];
+      let worst = 0;
+      let pushY = 0;
+      for (const along of samples) {
+        const sx = x + Math.sin(rad(hdg)) * along;
+        const sy = y + Math.cos(rad(hdg)) * along;
+        const intoEnemy = sy - (enemyShoreLine(sx) - 0.02);
+        const intoFriendly = (friendlyShoreLine(sx) + 0.02) - sy;
+        if (intoEnemy > worst) { worst = intoEnemy; pushY = -1; }
+        if (intoFriendly > worst) { worst = intoFriendly; pushY = 1; }
+      }
+      return worst > 0 ? { pen: worst, pushY } : null;
+    }
+    function rockHit(x, y) {
+      let best = null;
+      for (const r of rocks) {
+        const d = Math.hypot(x - r.x, y - r.y);
+        const limit = r.r + HULL_LEN;
+        if (d < limit && (!best || limit - d > best.pen)) {
+          best = { rock: r, pen: limit - d, dist: Math.max(d, 0.001) };
+        }
+      }
+      return best;
+    }
+    function worldPoly(points, cx, cy, radius) {
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const p = worldToScope(pt[0], pt[1], radius);
+        if (i === 0) ctx.moveTo(cx + p.x, cy + p.y);
+        else ctx.lineTo(cx + p.x, cy + p.y);
+      });
+      ctx.closePath();
+    }
+    function drawTerrain(cx, cy, radius) {
+      const enemy = [];
+      const friendly = [];
+      const shoreEdge = PATROL_X + 4;
+      for (let x = -shoreEdge; x <= shoreEdge; x += 0.7) {
+        enemy.push([x, enemyShoreLine(x)]);
+        friendly.push([x, friendlyShoreLine(x)]);
+      }
+      enemy.push([shoreEdge, ENEMY_SHORE_Y + 4], [-shoreEdge, ENEMY_SHORE_Y + 4]);
+      friendly.push([-shoreEdge, FRIENDLY_SHORE_Y - 4], [shoreEdge, FRIENDLY_SHORE_Y - 4]);
+      worldPoly(enemy, cx, cy, radius);
+      ctx.fillStyle = "rgba(92, 78, 48, .88)";
+      ctx.fill();
+      ctx.strokeStyle = "#c4b07a";
+      ctx.stroke();
+      worldPoly(friendly, cx, cy, radius);
+      ctx.fillStyle = "rgba(58, 74, 52, .9)";
+      ctx.fill();
+      ctx.strokeStyle = "#9bb07a";
+      ctx.stroke();
+      ctx.fillStyle = "rgba(40, 62, 58, .55)";
+      valleys.forEach((v) => {
+        const p = worldToScope(v.x, v.y, radius);
+        ctx.beginPath();
+        ctx.ellipse(cx + p.x, cy + p.y, v.r / scopeScaleKm() * radius, v.r / scopeScaleKm() * radius * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      rocks.forEach((r, i) => {
+        const p = worldToScope(r.x, r.y, radius);
+        const s = Math.max(10, (r.r / scopeScaleKm()) * radius * 0.7);
+        ctx.fillStyle = i % 2 ? "#5c6358" : "#6d6754";
+        ctx.strokeStyle = "#8d9378";
+        ctx.beginPath();
+        ctx.moveTo(cx + p.x, cy + p.y - s);
+        ctx.lineTo(cx + p.x + s * 0.9, cy + p.y - s * 0.15);
+        ctx.lineTo(cx + p.x + s * 0.45, cy + p.y + s * 0.8);
+        ctx.lineTo(cx + p.x - s * 0.75, cy + p.y + s * 0.55);
+        ctx.lineTo(cx + p.x - s * 0.7, cy + p.y - s * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+      const home = worldToScope(HOME_BASE.x, HOME_BASE.y, radius);
+      ctx.fillStyle = "#7dcea0";
+      ctx.beginPath();
+      ctx.arc(cx + home.x, cy + home.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(140, 230, 170, .7)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx + home.x, cy + home.y, Math.max(8, (HOME_BASE.r / scopeScaleKm()) * radius), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#b7f0c4";
+      ctx.font = "10px Courier New, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("HOME", cx + home.x + 6, cy + home.y - 6);
+      ctx.fillStyle = "#9aab78";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "left";
+      const shore = worldToScope(0, ENEMY_SHORE_Y, radius);
+      ctx.fillText("ENEMY SHORELINE", Math.min(innerWidth - 150, Math.max(12, cx + shore.x - 40)), Math.max(58, cy + shore.y - 10));
+      ctx.fillText("(100 MILES)", Math.min(innerWidth - 120, Math.max(12, cx + shore.x - 28)), Math.max(72, cy + shore.y + 4));
+      const rockLabel = worldToScope(rocks[0].x, rocks[0].y, radius);
+      ctx.fillStyle = "#c9b56a";
+      ctx.fillText("UNDERWATER", cx + rockLabel.x - 28, cy + rockLabel.y - 18);
+      ctx.fillText("ROCKS", cx + rockLabel.x - 16, cy + rockLabel.y - 6);
+      if (sosSent) {
+        const p = worldToScope(own.wreckX, own.wreckY, radius);
+        ctx.strokeStyle = "#ff6a4a";
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#ffb0a0";
+        ctx.font = "10px Courier New, monospace";
+        ctx.fillText("SOS", cx + p.x + 12, cy + p.y - 8);
+      }
+    }
+    function isCriticalSection(section) {
+      return section === "amidships";
+    }
+    function sectionName(section) {
+      if (section === "amidships") return "Fuel compartment";
+      if (section === "stern") return "Engine room";
+      if (section === "propeller") return "Propeller";
+      return "Bow";
+    }
+    function refreshHpStatus() {
+      const ownState = own.sunk ? "SUNK" : own.downed ? "DOWN" : own.hits ? "DAMAGED" : "INTACT";
+      document.getElementById("ownHpReadout").textContent = "OWN HULL " + own.hits + " / 3 · " + ownState;
+      const focus = contacts.find((c) => c.id === selectedId) || contacts.find((c) => c.damageText);
+      if (!focus) {
+        document.getElementById("contactHpReadout").textContent = "TARGET HULL —";
+        return;
+      }
+      const hits = focus.hits ? focus.hits.length : 0;
+      const state = focus.sinking ? "SINKING" : hits ? "DAMAGED" : "INTACT";
+      document.getElementById("contactHpReadout").textContent = focus.id + " HULL " + hits + " / 3 · " + state;
+    }
+    function hitOwnBoat(section) {
+      if (own.sunk) return;
+      const sec = section || "bow";
+      own.hits += 1;
+      if (sec === "propeller") own.immobilized = true;
+      const critical = isCriticalSection(sec);
+      document.getElementById("damageReadout").textContent = "OWN SHIP  " + sectionName(sec) + "  " + own.hits + "/3";
+      playSound(critical ? "blast" : "hit");
+      showResult(false, critical ? "CRITICAL HIT" : "OWN SHIP HIT");
+      if (critical || own.hits >= 3) {
+        own.sunk = true;
+        own.downed = true;
+        own.wreckX = own.x;
+        own.wreckY = own.y;
+        throttleIdx = 1;
+        boatSpeed = 0;
+        sosSent = false;
+        document.getElementById("btnSos").hidden = true;
+        document.getElementById("btnRevive").hidden = true;
+        showResult(false, "SUBMARINE SUNK");
+      } else if (own.hits >= 2) {
+        own.downed = true;
+        own.wreckX = own.x;
+        own.wreckY = own.y;
+        throttleIdx = 1;
+        document.getElementById("btnSos").hidden = false;
+        showResult(false, "SUBMARINE DOWN");
+      }
+      refreshHpStatus();
+    }
+    function applyTerrainImpact(kind, speedKt, penetration) {
+      if (own.sunk || terrainCool > 0) return;
+      terrainCool = 1.6;
+      const score = Math.abs(speedKt) + Math.min(Math.max(0, penetration), 10) * 0.35;
+      const hits = score >= 14 ? 3 : score >= 8 ? 2 : 1;
+      const grade = hits >= 3 ? "HARD" : hits === 2 ? "HEAVY" : "MINOR";
+      const label = kind === "seafloor" ? "SEAFLOOR" : kind === "shore" ? "SHORE" : "ROCK";
+      for (let i = 0; i < hits && !own.sunk; i++) {
+        own.hits += 1;
+        if (own.hits >= 3) {
+          own.sunk = true;
+          own.downed = true;
+          own.wreckX = own.x;
+          own.wreckY = own.y;
+          throttleIdx = 1;
+          boatSpeed = 0;
+          sosSent = false;
+          document.getElementById("btnSos").hidden = true;
+          document.getElementById("btnRevive").hidden = true;
+        } else if (own.hits >= 2) {
+          own.downed = true;
+          own.wreckX = own.x;
+          own.wreckY = own.y;
+          throttleIdx = 1;
+          document.getElementById("btnSos").hidden = false;
+        }
+      }
+      if (hits >= 2 || own.sunk) {
+        boatSpeed = 0;
+        throttleIdx = 1;
+      } else {
+        boatSpeed *= 0.25;
+      }
+      const text = label + " " + grade + "  " + own.hits + "/3";
+      document.getElementById("damageReadout").textContent = "OWN SHIP  " + text;
+      ownDamageHold = 4;
+      terrainFlash = { age: 0, text: label + " STRIKE" };
+      playSound("hit");
+      showResult(false, own.sunk ? "SUBMARINE SUNK" : own.downed ? "SUBMARINE DOWN" : label + " STRIKE · " + grade);
+      refreshHpStatus();
+    }
+    function resolveTerrain(dt) {
+      if (terrainCool > 0) terrainCool -= dt;
+      if (ownDamageHold > 0) ownDamageHold -= dt;
+      if (terrainFlash) {
+        terrainFlash.age += dt;
+        if (terrainFlash.age > 1.8) terrainFlash = null;
+      }
+      if (own.sunk) return;
+      const rock = rockHit(own.x, own.y);
+      if (rock) {
+        const nx = (own.x - rock.rock.x) / rock.dist;
+        const ny = (own.y - rock.rock.y) / rock.dist;
+        const push = rock.rock.r + HULL_LEN + 0.02;
+        own.x = rock.rock.x + nx * push;
+        own.y = rock.rock.y + ny * push;
+        applyTerrainImpact("rock", boatSpeed, rock.pen * 40);
+      }
+      const shore = shorePenetration(own.x, own.y, heading);
+      if (shore) {
+        own.y += shore.pushY * (shore.pen + 0.03);
+        applyTerrainImpact("shore", boatSpeed, shore.pen * 50);
+      }
+      const bed = seabedAt(own.x, own.y);
+      const overlap = depth + HULL_DRAFT - bed;
+      if (overlap > 0) {
+        const impact = Math.abs(depthRate) * 0.55 + Math.abs(boatSpeed) * 0.4;
+        depth = bed - HULL_DRAFT - 1;
+        depthRate = Math.min(0, -Math.abs(depthRate) * 0.2);
+        orderedDepth = depth;
+        if (planes > 0) planes = 0;
+        applyTerrainImpact("seafloor", impact, overlap);
+      }
+    }
+    function allyNearWreck() {
+      const reach = own.subType === "repair" ? 0.9 : 0.55;
+      return contacts.some((c) => c.kind === "friendly" && Math.hypot(c.x - own.wreckX, c.y - own.wreckY) < reach);
+    }
+    function ownSpec() { return SUB_TYPES[own.subType] || SUB_TYPES.balanced; }
+    function torpLoad() { return ownSpec().torps; }
+    function mineLoad() { return ownSpec().mines; }
+    function sensorRange() { return sonarMode === "active" ? ownSpec().active : ownSpec().passive; }
+    function contactSpec(c) { return SUB_TYPES[c.type] || SUB_TYPES.balanced; }
+    function contactRange(c) { return Math.hypot(c.x - own.x, c.y - own.y); }
+    const STEALTH_RANGE = 1.05;
+    function quietType(type) { return !!(SUB_TYPES[type] && SUB_TYPES[type].quiet); }
+    function playerStealth() {
+      return !own.sunk && !propOn && sonarMode === "passive" && quietType(own.subType);
+    }
+    function contactStealth(c) {
+      return !c.sinking && c.propOn === false && c.sonarMode === "passive" && quietType(c.type);
+    }
+    function acousticMask(c) {
+      if (rockBlocks(own.x, own.y, c.x, c.y)) return 0.12;
+      let mask = 1;
+      if ((depth - THERMOCLINE_M) * (c.depth - THERMOCLINE_M) < 0) mask *= 0.38;
+      if (c.depth >= seabedAt(c.x, c.y) - 26) mask *= 0.22;
+      return mask;
+    }
+    function sonarEchoStrength(c) {
+      const range = relContact(c).range;
+      if (range > rangeKm || range < 0.02) return 0;
+      let strength = 1.15 / (0.42 + range * range * 0.08);
+      strength *= acousticMask(c);
+      if (c.propOn === false) strength *= 0.72;
+      return strength;
+    }
+    function passiveLoudness(c) {
+      const range = relContact(c).range;
+      if (range > rangeKm || range < 0.02) return 0;
+      let loud = c.propOn === false ? 0.16 : 0.42 + Math.abs(c.speed) / 22;
+      if (c.sonarMode === "active") loud += 0.55;
+      loud /= 0.34 + range * range * 0.28;
+      loud *= acousticMask(c);
+      return loud;
+    }
+    function playerPicture(c) {
+      const range = relContact(c).range;
+      if (c.sinking) return null;
+      if (contactStealth(c)) return range <= STEALTH_RANGE ? "dot" : null;
+      if (range > rangeKm) return null;
+      if (sonarMode === "active") {
+        const mark = sonarMark.get(c.id);
+        if (mark && mark.strength >= 0.42) return "clear";
+        if (mark && mark.strength >= 0.16) return "medium";
+        if (c.sonarMode === "active" && passiveLoudness(c) >= 0.12) return "medium";
+        return null;
+      }
+      const loud = passiveLoudness(c);
+      if (loud >= 0.28) return "medium";
+      if (loud >= 0.1) return "blob";
+      return null;
+    }
+    function enemyPicture(c) {
+      const range = contactRange(c);
+      const spec = contactSpec(c);
+      if (playerStealth()) return range <= STEALTH_RANGE ? "dot" : null;
+      if (c.sonarMode === "active" && range <= spec.active) return "clear";
+      if (sonarMode === "active" && range <= spec.passive) return "medium";
+      if (range <= ownHearRange()) return "noise";
+      return null;
+    }
+    function botPicture(bot, foe) {
+      const range = Math.hypot(foe.x - bot.x, foe.y - bot.y);
+      const spec = contactSpec(bot);
+      if (foe.id === "OWN" && playerStealth()) return range <= STEALTH_RANGE ? "dot" : null;
+      if (bot.sonarMode === "active" && range <= spec.active) return "clear";
+      if (range <= spec.passive) return "medium";
+      if (range <= spec.passive + 1.6) return "noise";
+      return null;
+    }
+    function pickBotTarget(bot) {
+      const foes = [];
+      if (bot.kind === "hostile") {
+        if (!own.sunk) foes.push({ id: "OWN", x: own.x, y: own.y, depth, speed: Math.abs(boatSpeed), heading });
+        for (const c of contacts) {
+          if (c.kind === "friendly" && !c.sinking) foes.push(c);
+        }
+      } else {
+        for (const c of contacts) {
+          if (c.kind === "hostile" && !c.sinking) foes.push(c);
+        }
+      }
+      let best = null;
+      for (const foe of foes) {
+        const picture = botPicture(bot, foe);
+        const dist = Math.hypot(foe.x - bot.x, foe.y - bot.y);
+        const score = (picture ? 0 : 8) + dist + (foe.id === "OWN" ? -0.35 : 0);
+        if (!best || score < best.score) best = { foe, score, picture, dist };
+      }
+      return best && (best.picture || best.dist < 6.2) ? best.foe : null;
+    }
+    function fireBotShot(ship, foe) {
+      const dist = Math.hypot(foe.x - ship.x, foe.y - ship.y);
+      const aimErr = dist < 1.4 ? 4 : 8;
+      const course = wrap(deg(Math.atan2(foe.x - ship.x, foe.y - ship.y)) + (Math.random() - 0.5) * aimErr);
+      const tube = tubePoint(ship.x, ship.y, ship.heading, course);
+      const shot = makeShot({ x: tube.x, y: tube.y, depth: ship.depth }, course, foe.depth, enemyTorpedoKind(ship), foe.id, ship.id);
+      shot.tube = tube.tube;
+      shot.side = ship.kind === "friendly" ? "friendly" : "hostile";
+      if (ship.kind === "friendly") allyShots.push(shot);
+      else enemyShots.push(shot);
+      ship.torps -= 1;
+      ship.fireCool = 10 + Math.random() * 6;
+      noteLaunch(tube.x, tube.y);
+      if (ship.kind === "hostile" && foe.id === "OWN") playSound("incoming");
+    }
+    function roughBearing(bearing) { return (Math.round(bearing / 30) * 30) % 360; }
+    function raiseAreaAlert(contact) {
+      const rough = roughBearing(relContact(contact).bearing);
+      areaAlert = { rough, age: 0 };
+      const el = document.getElementById("areaAlert");
+      el.hidden = false;
+      el.textContent = "CONTACT ENTERING AREA · BRG " + String(rough).padStart(3, "0") + (sonarMode === "passive" ? " · PASSIVE" : "");
+      document.body.classList.add("area-warn");
+      playSound("alert");
+      showResult(false, "CONTACT ENTERING AREA");
+    }
+    function checkAreaEntry() {
+      for (const c of contacts) {
+        if (c.kind === "friendly" || c.sinking) continue;
+        const inside = relContact(c).range <= rangeKm;
+        if (!areaPrimed) {
+          seenInside.set(c.id, inside);
+          continue;
+        }
+        if (inside && seenInside.get(c.id) === false) raiseAreaAlert(c);
+        seenInside.set(c.id, inside);
+      }
+      areaPrimed = true;
+    }
+    function drawAreaWarning(cx, cy, radius) {
+      if (!areaAlert) return;
+      const flash = 0.28 + 0.34 * Math.abs(Math.sin(areaAlert.age * 7));
+      const a0 = rad(areaAlert.rough - 18 - heading) - Math.PI / 2;
+      const a1 = rad(areaAlert.rough + 18 - heading) - Math.PI / 2;
+      ctx.fillStyle = "rgba(232, 168, 64, " + flash + ")";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius * 0.78, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 214, 120, .9)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      const mid = rad(areaAlert.rough - heading);
+      ctx.fillStyle = "#ffe0a0";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("AREA", cx + Math.sin(mid) * radius * 0.52, cy - Math.cos(mid) * radius * 0.52);
+    }
+    function drawPatrol(cx, cy, radius) {
+      const pts = [
+        [-PATROL_X, FRIENDLY_SHORE_Y + 0.2],
+        [PATROL_X, FRIENDLY_SHORE_Y + 0.2],
+        [PATROL_X, ENEMY_SHORE_Y - 0.2],
+        [-PATROL_X, ENEMY_SHORE_Y - 0.2],
+      ];
+      worldPoly(pts, cx, cy, radius);
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "rgba(196, 176, 110, .55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 34, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(120, 150, 90, .55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#c9b56a";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("PATROL LIMIT", cx + radius + 18, cy - 8);
+    }
+
+    function drawScope(cx, cy, radius, now) {
+      const w = innerWidth, h = innerHeight;
+      ctx.fillStyle = "#050b12";
+      ctx.fillRect(0, 0, w, h);
+      drawTerrain(cx, cy, radius);
+      drawPatrol(cx, cy, radius);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = "rgba(6, 32, 22, 0.45)";
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      drawAreaWarning(cx, cy, radius);
+
+      ctx.strokeStyle = "rgba(92, 220, 130, .55)";
+      ctx.fillStyle = "rgba(150, 230, 170, .9)";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let a = 0; a < 360; a += 15) {
+        const ang = rad(a - heading);
+        const ix = cx + Math.sin(ang) * (radius - 12);
+        const iy = cy - Math.cos(ang) * (radius - 12);
+        ctx.beginPath();
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(cx + Math.sin(ang) * radius, cy - Math.cos(ang) * radius);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = "rgba(170, 230, 180, .85)";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let a = 0; a < 360; a += 30) {
+        const ang = rad(a - heading);
+        ctx.fillText(String(a).padStart(3, "0"), cx + Math.sin(ang) * (radius + 16), cy - Math.cos(ang) * (radius + 16));
+      }
+      ctx.strokeStyle = "rgba(92, 220, 130, .85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+      const onePx = (1 / scopeScaleKm()) * radius;
+      ctx.strokeStyle = "rgba(210,196,140,.7)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, onePx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#e0c878";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("1.0", cx + onePx + 4, cy - 4);
+      ctx.strokeStyle = "rgba(224,200,120,.8)";
+      ctx.beginPath();
+      ctx.moveTo(cx + onePx, cy - 6);
+      ctx.lineTo(cx + onePx, cy + 6);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(186,206,130,.7)";
+      ctx.font = "10px Courier New, monospace";
+      for (let i = 1; i <= 4; i++) {
+        const km = (scopeScaleKm() * i / 4).toFixed(1);
+        ctx.strokeStyle = "rgba(92, 220, 130, .35)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * i / 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(150, 230, 170, .85)";
+        ctx.fillText(km + " km", cx + 8, cy - radius * i / 4 - 8);
+      }
+
+      const sonarRangePx = radius * Math.min(1, rangeKm / scopeScaleKm());
+      ctx.setLineDash(sonarMode === "active" ? [5, 4] : []);
+      ctx.strokeStyle = sonarMode === "active" ? "rgba(120, 255, 160, .9)" : "rgba(120, 180, 140, .35)";
+      ctx.lineWidth = sonarMode === "active" ? 2 : 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sonarRangePx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(170, 240, 180, .9)";
+      ctx.font = "10px Courier New, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText((sonarMode === "active" ? "ACTIVE SONAR " : "PASSIVE SONAR ") + rangeKm.toFixed(1) + " KM", cx - radius + 16, cy - radius + 22);
+      const sonarStatusEl = document.getElementById("sonarStatus");
+      if (sonarStatusEl) ctx.fillText(sonarStatusEl.textContent, cx - radius + 16, cy - radius + 36);
+
+      if (sonarMode === "active" && sonarPhase === "ping") {
+        const outKm = Math.min(rangeKm, sonarAge * SOUND_KMPS);
+        const ring = (outKm / scopeScaleKm()) * radius;
+        ctx.strokeStyle = "rgba(190, 255, 200, .82)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(sonarRangePx, ring), 0, Math.PI * 2);
+        ctx.stroke();
+        const echoKm = Math.min(rangeKm, Math.max(0, (sonarAge * SOUND_KMPS) / 2));
+        if (sonarAge > 0.15) {
+          ctx.strokeStyle = "rgba(240, 220, 140, .45)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.min(sonarRangePx, (echoKm / scopeScaleKm()) * radius), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      for (const c of contacts) {
+        const p = worldToScope(c.x, c.y, radius);
+        const picture = playerPicture(c);
+        if (picture === "dot") {
+          if (p.range > scopeScaleKm()) continue;
+          ctx.fillStyle = "rgba(150, 190, 150, .38)";
+          ctx.beginPath();
+          ctx.arc(cx + p.x, cy + p.y, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+        if ((p.range > scopeScaleKm() || p.range > rangeKm) && !c.sinking) continue;
+        if (!picture && !c.sinking) continue;
+        if (picture === "medium") {
+          drawMediumOutline(cx + p.x, cy + p.y, rad(c.heading - heading), c.id === selectedId);
+          ctx.fillStyle = c.id === selectedId ? "#ffb090" : "rgba(186, 220, 176, .82)";
+          ctx.font = "10px Courier New, monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(c.id, cx + p.x + 18, cy + p.y - 10);
+          ctx.fillStyle = "rgba(160, 210, 170, .7)";
+          ctx.font = "9px Courier New, monospace";
+          ctx.fillText(depthBandLabel(c.depth), cx + p.x + 18, cy + p.y + 2);
+          if (c.id === selectedId && !c.sinking) drawLock(cx + p.x, cy + p.y);
+          continue;
+        }
+        if (sonarMode === "passive") {
+          const rel = relContact(c);
+          const ang = rad(rel.bearing - heading);
+          const along = Math.min(radius - 18, radius * Math.min(1, rel.range / scopeScaleKm()));
+          ctx.strokeStyle = c.id === selectedId ? "rgba(255, 90, 70, .9)" : "rgba(140, 220, 160, .7)";
+          ctx.lineWidth = c.id === selectedId ? 2 : 1.4;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.sin(ang) * radius, cy - Math.cos(ang) * radius);
+          ctx.stroke();
+          drawPassiveSmear(cx + Math.sin(ang) * along, cy - Math.cos(ang) * along, ang, c.id, now, c.id === selectedId);
+          ctx.fillStyle = c.id === selectedId ? "#ff8a70" : "rgba(170, 230, 180, .78)";
+          ctx.font = "10px Courier New, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(c.id, cx + Math.sin(ang) * (radius - 28), cy - Math.cos(ang) * (radius - 28));
+          ctx.fillStyle = "rgba(150, 220, 170, .72)";
+          ctx.font = "9px Courier New, monospace";
+          ctx.fillText(depthBandLabel(c.depth), cx + Math.sin(ang) * along + 16, cy - Math.cos(ang) * along + 4);
+          continue;
+        }
+        const mark = sonarMark.get(c.id);
+        if (!mark && !c.sinking) continue;
+        const flashAge = mark ? now - mark.t : 9999;
+        const lit = flashAge < 900 ? 1 : 0.72;
+        const color = c.id === selectedId ? `rgba(232, 176, 64, ${lit})` : c.kind === "hostile" ? `rgba(214, 150, 64, ${lit})` : c.kind === "friendly" ? `rgba(90, 210, 120, ${lit})` : `rgba(120, 210, 140, ${lit})`;
+        const sink = c.sinking ? c.sinkAge : 0;
+        ctx.save();
+        ctx.translate(cx + p.x, cy + p.y + sink * 34);
+        ctx.rotate(rad(c.heading - heading) + sink * 0.85);
+        ctx.globalAlpha = c.sinking ? Math.max(0, 1 - sink / 3.2) : 1;
+        ctx.fillStyle = color;
+        if (c.hull === "sub") {
+          drawSubGlyph(ctx, 0.92, color, flashAge < 900 ? "#e8ffd0" : "rgba(190, 255, 200, .9)");
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -14); ctx.lineTo(6, -4); ctx.lineTo(5, 12); ctx.lineTo(-5, 12); ctx.lineTo(-6, -4);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = flashAge < 900 ? "#e8ffd0" : "rgba(190, 255, 200, .9)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        if (c.hits && c.hits.length) {
+          ctx.fillStyle = "#ff5a4a";
+          c.hits.forEach((section) => {
+            const hy = section === "bow" ? -9 : section === "propeller" ? 12 : section === "stern" ? 8 : 0;
+            ctx.fillRect(-3, hy - 2, 6, 4);
+          });
+        }
+        if (c.sinking) {
+          ctx.fillStyle = "rgba(210,230,190,.7)";
+          for (let i = 0; i < 5; i++) {
+            const bx = Math.sin(sink * 6 + i) * 8;
+            const by = -10 - ((sink * 18 + i * 7) % 28);
+            ctx.beginPath(); ctx.arc(bx, by, 1.6 + (i % 2), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = "rgba(180,160,110,.8)";
+          ctx.fillRect(-7, 8, 3, 2);
+          ctx.fillRect(4, 11, 4, 2);
+        }
+        ctx.restore();
+        if (mark && flashAge < 1400) {
+          ctx.strokeStyle = flashAge < 900 ? "#d8ffb0" : "rgba(180, 255, 170, .8)";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cx + p.x - 20, cy + p.y - 26, 40, 52);
+        }
+        if (c.id === selectedId && !c.sinking) drawLock(cx + p.x, cy + p.y);
+        if (!c.sinking) {
+          ctx.fillStyle = flashAge < 900 ? "#f4ffe0" : (c.id === selectedId ? "#ff5a4a" : color);
+          ctx.font = "10px Courier New, monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(c.id, cx + p.x + 22, cy + p.y - 12);
+          if (mark) {
+            ctx.fillStyle = "#e7ffb8";
+            ctx.fillText(mark.range.toFixed(1) + " KM", cx + p.x + 22, cy + p.y + 2);
+            const liveRange = relContact(c).range;
+            if (liveRange <= rangeKm) {
+              ctx.fillStyle = flashAge < 900 ? "#d8ffb8" : "#9ee8a8";
+              ctx.fillText(Math.round(c.depth) + " m", cx + p.x + 22, cy + p.y + 14);
+            }
+          }
+          if (c.damageText) {
+            ctx.fillStyle = "#ffb0a0";
+            ctx.fillText(c.damageText, cx + p.x + 22, cy + p.y + (mark && relContact(c).range <= rangeKm ? 26 : 14));
+          }
+        }
+      }
+
+      for (const m of mines) {
+        if (!mineVisible(m)) continue;
+        const p = worldToScope(m.x, m.y, radius);
+        if (p.range > scopeScaleKm()) continue;
+        ctx.save();
+        ctx.translate(cx + p.x, cy + p.y);
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = "rgba(190, 210, 150, .85)";
+        ctx.beginPath();
+        ctx.ellipse(0.4, 0.2, 3.2, 2.4, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.ellipse(-1.2, 0.8, 2.2, 1.6, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const blast of mineBlasts) {
+        const p = worldToScope(blast.x, blast.y, radius);
+        const fade = Math.max(0, 1 - blast.age / 1.8);
+        const pulse = 8 + blast.age * 28;
+        ctx.strokeStyle = "rgba(255, 170, 70," + (0.95 * fade) + ")";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 230, 160," + (0.8 * fade) + ")";
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, pulse * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255, 210, 120," + fade + ")";
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 220, 170," + fade + ")";
+        ctx.font = "11px Courier New, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("MINE BLAST", cx + p.x, cy + p.y - pulse - 6);
+      }
+
+      for (const ping of launchPings) {
+        const p = worldToScope(ping.x, ping.y, radius);
+        const fade = Math.max(0, 1 - ping.age / 7);
+        ctx.strokeStyle = `rgba(255, 214, 120, ${0.85 * fade})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, 6 + ping.age * 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(255, 230, 160, ${fade})`;
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "9px Courier New, monospace";
+        ctx.fillText("LAUNCH", cx + p.x + 8, cy + p.y - 8);
+      }
+
+      for (const shot of enemyShots) {
+        if (shot.trail.length > 1) {
+          ctx.strokeStyle = "rgba(220,120,90,.65)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          shot.trail.forEach((pt, i) => {
+            const tp = worldToScope(pt.x, pt.y, radius);
+            if (i === 0) ctx.moveTo(cx + tp.x, cy + tp.y);
+            else ctx.lineTo(cx + tp.x, cy + tp.y);
+          });
+          ctx.stroke();
+        }
+        for (let i = 0; i < shot.trail.length; i++) {
+          const tp = worldToScope(shot.trail[i].x, shot.trail[i].y, radius);
+          ctx.fillStyle = "rgba(220,120,90,.55)";
+          ctx.beginPath(); ctx.arc(cx + tp.x, cy + tp.y, 1.4, 0, Math.PI * 2); ctx.fill();
+        }
+        const sp = worldToScope(shot.x, shot.y, radius);
+        ctx.fillStyle = "#ff8a70";
+        ctx.beginPath(); ctx.arc(cx + sp.x, cy + sp.y, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const shot of allyShots) {
+        const sp = worldToScope(shot.x, shot.y, radius);
+        ctx.fillStyle = "#7ddea0";
+        ctx.beginPath(); ctx.arc(cx + sp.x, cy + sp.y, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (view === "attack" && !ownShots.length && selectedId) {
+        const locked = contacts.find((c) => c.id === selectedId);
+        const aim = locked ? relContact(locked).bearing : heading;
+        const a = rad(aim - heading);
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.strokeStyle = "rgba(210,180,96,.7)"; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(a) * radius * 0.9, -Math.cos(a) * radius * 0.9); ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const c of contacts) {
+        if (c.kind !== "friendly" || c.sinking) continue;
+        const rel = relContact(c);
+        if (rel.range <= rangeKm && rel.range <= scopeScaleKm()) continue;
+        const ang = rad(rel.bearing - heading);
+        const rim = radius - 9;
+        const dx = cx + Math.sin(ang) * rim;
+        const dy = cy - Math.cos(ang) * rim;
+        ctx.fillStyle = "#62d47e";
+        ctx.beginPath();
+        ctx.arc(dx, dy, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(190, 255, 200, .85)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      drawOwnNoise(cx, cy, radius);
+      if (terrainFlash) {
+        const fade = Math.max(0, 1 - terrainFlash.age / 1.8);
+        ctx.strokeStyle = "rgba(255, 90, 70," + (0.95 * fade) + ")";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28 + terrainFlash.age * 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255, 176, 150," + fade + ")";
+        ctx.font = "11px Courier New, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(terrainFlash.text, cx, cy - 36);
+      }
+      ctx.save(); ctx.translate(cx, cy);
+      drawSubGlyph(ctx, 1, terrainFlash ? "#ff8a70" : "#3dcc6a", null, true);
+      ctx.restore();
+      ctx.fillStyle = boatSpeed < -0.4 ? "#f0d27a" : "#b7f0c4";
+      ctx.font = "11px Courier New, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(boatSpeed < -0.4 ? "OWN BOAT  BACKING" : "OWN BOAT", cx, cy + 40);
+      ctx.fillText("(" + String(Math.round(heading)).padStart(3, "0") + "°)  " + Math.round(boatSpeed) + " KT", cx, cy + 52);
+      if (boatSpeed < -0.4) {
+        ctx.strokeStyle = "rgba(240, 210, 122, .9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 28);
+        ctx.lineTo(cx, cy + 36);
+        ctx.moveTo(cx - 5, cy + 32);
+        ctx.lineTo(cx, cy + 38);
+        ctx.lineTo(cx + 5, cy + 32);
+        ctx.stroke();
+      }
+
+      drawTorpedoTrack(cx, cy, radius);
+      ctx.restore();
+    }
+
+    function drawTorpedoTrack(cx, cy, radius) {
+      const tracks = spentTrails.map((item) => ({ trail: item.trail, salvo: item.salvo || 1 })).concat(ownShots.map((shot) => ({ trail: shot.trail, salvo: shot.salvo || 1 })));
+      const salvoStroke = ["rgba(232, 214, 150, .85)", "rgba(255, 196, 120, .85)", "rgba(170, 230, 190, .85)"];
+      for (const item of tracks) {
+        const points = item.trail;
+        if (!points || points.length < 2) continue;
+        ctx.strokeStyle = salvoStroke[(item.salvo || 1) % 3];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        points.forEach((pt, i) => {
+          const p = worldToScope(pt.x, pt.y, radius);
+          if (i === 0) ctx.moveTo(cx + p.x, cy + p.y);
+          else ctx.lineTo(cx + p.x, cy + p.y);
+        });
+        ctx.stroke();
+        for (let i = 0; i < points.length; i++) {
+          const p = worldToScope(points[i].x, points[i].y, radius);
+          if (p.range > rangeKm + 0.4) continue;
+          const pace = clamp((points[i].speed || 20) / 55, 0.25, 1);
+          ctx.fillStyle = salvoStroke[(item.salvo || 1) % 3];
+          ctx.beginPath();
+          ctx.arc(cx + p.x, cy + p.y, 1.1 + pace * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      for (const shot of ownShots) {
+        const p = worldToScope(shot.x, shot.y, radius);
+        const ang = rad(shot.course - heading);
+        ctx.save();
+        ctx.translate(cx + p.x, cy + p.y);
+        ctx.rotate(ang);
+        ctx.fillStyle = ["#f4e7b0", "#ffc478", "#b7ebc4"][(shot.salvo || 1) % 3];
+        ctx.beginPath();
+        ctx.moveTo(0, -6.2);
+        ctx.lineTo(3.4, 4.2);
+        ctx.lineTo(-3.4, 4.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      if (impact) {
+        const p = worldToScope(impact.x, impact.y, radius);
+        const pulse = 6 + impact.age * 18;
+        ctx.strokeStyle = impact.hit ? "rgba(210,240,140,.9)" : "rgba(220,90,70,.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = impact.hit ? "#e8f6b8" : "#ffb0a0";
+        ctx.beginPath();
+        ctx.arc(cx + p.x, cy + p.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function depthBandLabel(depthM) {
+      if (depthM <= 8) return "SURFACE";
+      if (depthM < 70) return "SHALLOW";
+      if (depthM < 150) return "MID";
+      return "DEEP";
+    }
+
+    function drawPassiveSmear(x, y, ang, id, now, selected) {
+      const seed = id.charCodeAt(2) + id.charCodeAt(3);
+      const wobble = Math.sin(now / 520 + seed) * 0.55 + (seed % 5) * 0.08;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang + wobble);
+      ctx.globalAlpha = selected ? 0.55 : 0.38;
+      ctx.fillStyle = selected ? "rgba(255, 140, 110, .7)" : "rgba(120, 200, 150, .85)";
+      ctx.beginPath();
+      ctx.ellipse(1.5, 0, 6.5 + (seed % 3), 13 + (seed % 4), 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-3.5, 3, 8.5, 6.2, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = selected ? 0.35 : 0.22;
+      ctx.beginPath();
+      ctx.ellipse(2, -4, 4.5, 7, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMediumOutline(x, y, hdg, selected) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(hdg);
+      ctx.globalAlpha = 0.7;
+      ctx.shadowColor = selected ? "rgba(255, 150, 110, .55)" : "rgba(150, 210, 160, .5)";
+      ctx.shadowBlur = 7;
+      ctx.fillStyle = selected ? "rgba(190, 110, 70, .32)" : "rgba(100, 170, 120, .26)";
+      ctx.strokeStyle = selected ? "rgba(255, 186, 140, .9)" : "rgba(176, 220, 180, .82)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 6.4, 16.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2.6, -3);
+      ctx.lineTo(0, -9);
+      ctx.lineTo(2.6, -3);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSubGlyph(g, scale, fill, outline, tubes) {
+      g.save();
+      g.scale(scale, scale);
+      g.fillStyle = fill;
+      g.beginPath();
+      g.ellipse(0, 1, 8, 22, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillRect(-3.5, -6, 7, 8);
+      g.fillRect(-2, -14, 4, 8);
+      g.beginPath();
+      g.moveTo(0, -26);
+      g.lineTo(5, -18);
+      g.lineTo(-5, -18);
+      g.closePath();
+      g.fill();
+      if (outline) {
+        g.strokeStyle = outline;
+        g.lineWidth = 1.35 / scale;
+        g.beginPath();
+        g.ellipse(0, 1, 8, 22, 0, 0, Math.PI * 2);
+        g.stroke();
+        g.strokeRect(-3.5, -6, 7, 8);
+        g.beginPath();
+        g.moveTo(0, -26);
+        g.lineTo(5, -18);
+        g.lineTo(-5, -18);
+        g.closePath();
+        g.stroke();
+      }
+      if (tubes) {
+        g.fillStyle = "#f0d78a";
+        g.fillRect(-2.1, -28.4, 4.2, 3.1);
+        g.fillRect(-2.1, 21.2, 4.2, 3.1);
+      }
+      g.restore();
+    }
+
+    function drawLock(x, y) {
+      const s = 24;
+      const arm = 7;
+      ctx.save();
+      ctx.strokeStyle = "#ff3b30";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - s, y - s + arm); ctx.lineTo(x - s, y - s); ctx.lineTo(x - s + arm, y - s);
+      ctx.moveTo(x + s - arm, y - s); ctx.lineTo(x + s, y - s); ctx.lineTo(x + s, y - s + arm);
+      ctx.moveTo(x - s, y + s - arm); ctx.lineTo(x - s, y + s); ctx.lineTo(x - s + arm, y + s);
+      ctx.moveTo(x + s - arm, y + s); ctx.lineTo(x + s, y + s); ctx.lineTo(x + s, y + s - arm);
+      ctx.stroke();
+      ctx.fillStyle = "#ff3b30";
+      ctx.beginPath();
+      ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGauge(id, label, valueText, frac, ticks, fullCircle) {
+      const c = document.getElementById(id);
+      const g = c.getContext("2d");
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = c.width / dpr, h = c.height / dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = "#07140c";
+      g.fillRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.42;
+      g.beginPath(); g.arc(cx, cy, r + 3, 0, Math.PI * 2);
+      g.fillStyle = "#0c1c12"; g.fill();
+      g.strokeStyle = "#3d6a48"; g.lineWidth = 1.5; g.stroke();
+      const start = fullCircle ? -Math.PI / 2 : Math.PI * 0.75;
+      const sweep = fullCircle ? Math.PI * 2 : Math.PI * 1.5;
+      g.beginPath();
+      g.arc(cx, cy, r, start, start + sweep);
+      g.strokeStyle = "#2f6a3c"; g.lineWidth = 1; g.stroke();
+      const minor = fullCircle ? 12 : 10;
+      for (let i = 0; i <= minor; i++) {
+        const a = start + sweep * (i / minor);
+        const major = ticks.some((tick) => Math.abs(tick.t - i / minor) < 0.02) || i % 2 === 0;
+        g.strokeStyle = major ? "#b7f0c4" : "#3f7a4c";
+        g.lineWidth = major ? 1.4 : 1;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a) * (r - (major ? 7 : 4)), cy + Math.sin(a) * (r - (major ? 7 : 4)));
+        g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        g.stroke();
+      }
+      g.fillStyle = "#d7f5c8";
+      g.font = "7px Courier New, monospace";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      ticks.forEach((tick) => {
+        const a = start + sweep * tick.t;
+        g.fillText(tick.text, cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14));
+      });
+      const na = start + sweep * clamp(frac, 0, 1);
+      g.strokeStyle = "#f0d27a";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(cx - Math.cos(na) * 4, cy - Math.sin(na) * 4);
+      g.lineTo(cx + Math.cos(na) * (r - 8), cy + Math.sin(na) * (r - 8));
+      g.stroke();
+      g.fillStyle = "#e8c45a";
+      g.beginPath(); g.arc(cx, cy, 2.6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#8fdf9a";
+      g.font = "7px Courier New, monospace";
+      g.fillText(label, cx, cy + 12);
+      g.fillStyle = "#e7ffd2";
+      g.font = "8px Courier New, monospace";
+      g.fillText(valueText, cx, cy + 22);
+      g.textBaseline = "alphabetic";
+    }
+
+    function bestShot(target) {
+      const shotDepth = target.depth <= 8 ? 12 : Math.round(target.depth);
+      let course = heading, hit = false, closest = Infinity;
+      for (let a = 0; a < 360; a += 1) {
+        const sol = solveTorpedo(target, a, shotDepth);
+        if (sol.hit) return { course: a, shotDepth, hit: true };
+        if (sol.closest < closest) { closest = sol.closest; course = a; }
+      }
+      return { course, shotDepth, hit };
+    }
+
+    function toggleLock(id) {
+      selectedId = !id || selectedId === id ? null : id;
+      if (!selectedId) {
+        intercept = false;
+        document.getElementById("btnIntercept").classList.remove("active");
+        return;
+      }
+      const target = contacts.find((c) => c.id === selectedId);
+      if (target && !target.sinking) {
+        document.getElementById("torpPreview").textContent = "LOCKED " + target.id;
+      }
+    }
+
+    function showResult(hit, text) {
+      const el = document.getElementById("resultBanner");
+      el.textContent = text;
+      el.className = "result plate show " + (hit ? "hit" : "miss");
+      bannerTimer = 3.2;
+    }
+
+    function setView(next) {
+      view = next;
+      document.body.className = (next === "drive" ? "view-drive" : "view-attack") + (controlMode === "easy" ? " mode-easy" : " mode-full");
+      document.getElementById("btnDrive").classList.toggle("active", next === "drive");
+      document.getElementById("btnAttack").classList.toggle("active", next === "attack");
+      document.getElementById("viewLabel").textContent = next === "drive" ? "AWAITING ORDERS, CAPTAIN!" : "FIRE CONTROL, CAPTAIN!";
+      resize();
+    }
+
+    function leverPos(handle, t) {
+      const lever = handle.parentElement;
+      const top = 18, bot = lever.clientHeight - 26;
+      handle.style.top = (bot - t * (bot - top)) + "px";
+    }
+
+    function bindLever(leverId, handleId, onChange) {
+      const lever = document.getElementById(leverId);
+      const handle = document.getElementById(handleId);
+      const apply = (clientY) => {
+        const rect = lever.getBoundingClientRect();
+        const t = 1 - Math.max(0, Math.min(1, (clientY - rect.top - 16) / (rect.height - 40)));
+        onChange(t);
+      };
+      lever.addEventListener("pointerdown", (e) => {
+        lever.setPointerCapture(e.pointerId);
+        apply(e.clientY);
+      });
+      lever.addEventListener("pointermove", (e) => {
+        if (lever.hasPointerCapture(e.pointerId)) apply(e.clientY);
+      });
+    }
+
+    function setRudder(v) {
+      intercept = false;
+      orderedHeading = null;
+      document.getElementById("btnIntercept").classList.remove("active");
+      const orderEl = document.getElementById("orderReadout");
+      if (orderEl) orderEl.textContent = "NO ORDER";
+      rudderOrder = clamp(v, -1, 1);
+      if (Math.abs(rudderOrder) < 0.06) rudderOrder = 0;
+      wheelAngle = rudderOrder * 72;
+    }
+
+    function bindRudderTrack(id) {
+      const track = document.getElementById(id);
+      const apply = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        setRudder(((clientX - rect.left) / rect.width) * 2 - 1);
+      };
+      track.addEventListener("pointerdown", (e) => {
+        track.setPointerCapture(e.pointerId);
+        apply(e.clientX);
+      });
+      track.addEventListener("pointermove", (e) => {
+        if (track.hasPointerCapture(e.pointerId)) apply(e.clientX);
+      });
+    }
+
+    function placeRudderHandle(trackId, handleId) {
+      const track = document.getElementById(trackId);
+      const handle = document.getElementById(handleId);
+      const width = track.getBoundingClientRect().width;
+      if (width < 8) return;
+      handle.style.left = (12 + ((rudderOrder + 1) / 2) * Math.max(8, width - 24)) + "px";
+    }
+
+    function drawDepthMap() {
+      const c = document.getElementById("depthMap");
+      if (!c) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const rect = c.getBoundingClientRect();
+      const wantW = Math.max(40, Math.floor(rect.width * dpr));
+      const wantH = Math.max(40, Math.floor(rect.height * dpr));
+      if (c.width !== wantW || c.height !== wantH) {
+        c.width = wantW;
+        c.height = wantH;
+      }
+      const g = c.getContext("2d");
+      const w = c.width / dpr, h = c.height / dpr;
+      if (w < 8 || h < 8) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const top = 14, bottom = h - 8, left = 16, right = w - 6;
+      const depthMax = 400;
+      g.fillStyle = "#0a1820";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#123044";
+      g.fillRect(left, top, right - left, bottom - top);
+      const spanKm = Math.max(rangeKm, 0.8);
+      const yOf = (d) => top + (clamp(d, 0, depthMax) / depthMax) * (bottom - top);
+      const alongOf = (wx, wy) => (wx - own.x) * Math.sin(rad(heading)) + (wy - own.y) * Math.cos(rad(heading));
+      const crossOf = (wx, wy) => (wx - own.x) * Math.cos(rad(heading)) - (wy - own.y) * Math.sin(rad(heading));
+      const xOfAlong = (along) => (left + right) / 2 + (along / spanKm) * ((right - left) / 2);
+      const pointAlong = (along) => ({
+        x: own.x + Math.sin(rad(heading)) * along,
+        y: own.y + Math.cos(rad(heading)) * along,
+      });
+      g.fillStyle = "#1d6f8a";
+      g.fillRect(left, yOf(0), right - left, 3);
+      g.fillStyle = "#b7f0c4";
+      g.font = "8px Courier New, monospace";
+      g.textAlign = "left";
+      g.fillText("SURFACE", left + 2, 10);
+      g.strokeStyle = "rgba(150, 210, 230, .55)";
+      g.setLineDash([3, 3]);
+      g.beginPath();
+      g.moveTo(left, yOf(THERMOCLINE_M));
+      g.lineTo(right, yOf(THERMOCLINE_M));
+      g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = "rgba(170, 220, 235, .8)";
+      g.fillText("LAYER " + THERMOCLINE_M + "m", left + 48, yOf(THERMOCLINE_M) - 2);
+      g.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const along = -spanKm + (i / 32) * spanKm * 2;
+        const pt = pointAlong(along);
+        const x = xOfAlong(along), y = yOf(seabedAt(pt.x, pt.y));
+        if (i === 0) g.moveTo(x, bottom);
+        g.lineTo(x, y);
+      }
+      g.lineTo(right, bottom);
+      g.closePath();
+      g.fillStyle = "#3a3424";
+      g.fill();
+      g.strokeStyle = "#c4b07a";
+      g.stroke();
+      const bedHere = seabedAt(own.x, own.y);
+      g.fillStyle = "rgba(180, 220, 190, .7)";
+      g.fillText("SEABED " + Math.round(bedHere) + " M", left + 2, Math.min(bottom - 2, yOf(bedHere) - 3));
+
+      rocks.forEach((r) => {
+        if (Math.abs(crossOf(r.x, r.y)) > r.r * 3.4) return;
+        const along = alongOf(r.x, r.y);
+        if (Math.abs(along) > spanKm) return;
+        const crest = seabedAt(r.x, r.y);
+        const x = xOfAlong(along);
+        const yCrest = yOf(crest);
+        const yBase = yOf(Math.min(depthMax, crest + 40));
+        g.fillStyle = "#6d6754";
+        g.beginPath();
+        g.moveTo(x, yCrest);
+        g.lineTo(x + 7, yBase);
+        g.lineTo(x - 7, yBase);
+        g.closePath();
+        g.fill();
+      });
+
+      function mark(x, y, color, label, alpha) {
+        if (x < left || x > right) return;
+        g.globalAlpha = alpha;
+        g.fillStyle = color;
+        g.beginPath();
+        g.ellipse(x, y, 7, 3.2, 0, 0, Math.PI * 2);
+        g.fill();
+        g.font = "8px Courier New, monospace";
+        g.fillText(label, Math.min(x + 8, right - 28), y - 4);
+        g.globalAlpha = 1;
+      }
+      mark(xOfAlong(0), yOf(depth), "#3dcc6a", (boatSpeed < -0.4 ? "OWN REV " : "OWN ") + Math.round(depth) + "m", 1);
+      for (const ct of contacts) {
+        if (ct.sinking) continue;
+        const rel = relContact(ct);
+        const friendly = ct.kind === "friendly";
+        const detected = rel.range <= rangeKm && (friendly || !!playerPicture(ct) || ct.sinking);
+        profileSeen.set(ct.id, detected ? 1 : 0);
+        if (!detected) continue;
+        const along = alongOf(ct.x, ct.y);
+        mark(xOfAlong(along), yOf(ct.depth), friendly ? "#62d47e" : "#e0a15a", ct.id + " " + Math.round(ct.depth) + "m", 1);
+      }
+      const homeRange = Math.hypot(HOME_BASE.x - own.x, HOME_BASE.y - own.y);
+      if (homeRange <= rangeKm) {
+        const homeAlong = alongOf(HOME_BASE.x, HOME_BASE.y);
+        if (Math.abs(homeAlong) <= spanKm) mark(xOfAlong(homeAlong), yOf(12), "#7dcea0", "HOME", 1);
+      }
+      function torpPath(points, color) {
+        if (!points || points.length < 2) return;
+        g.strokeStyle = color;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        let started = false;
+        for (const pt of points) {
+          if (Math.hypot(pt.x - own.x, pt.y - own.y) > rangeKm) { started = false; continue; }
+          const x = xOfAlong(alongOf(pt.x, pt.y));
+          const y = yOf(pt.depth == null ? depth : pt.depth);
+          if (!started) { g.moveTo(x, y); started = true; }
+          else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+      function torpMark(shot, color) {
+        if (!shot) return;
+        const range = Math.hypot(shot.x - own.x, shot.y - own.y);
+        if (range > rangeKm) return;
+        const along = alongOf(shot.x, shot.y);
+        const x = xOfAlong(along);
+        const y = yOf(shot.depth);
+        if (x < left - 8 || x > right + 8) return;
+        const step = 0.22;
+        const nx = shot.x + Math.sin(rad(shot.course)) * step;
+        const ny = shot.y + Math.cos(rad(shot.course)) * step;
+        const nd = shot.depth + (shot.depthRate || 0) * 0.45;
+        const ang = Math.atan2(yOf(nd) - y, xOfAlong(alongOf(nx, ny)) - x);
+        g.save();
+        g.translate(x, y);
+        g.rotate(ang);
+        g.strokeStyle = color;
+        g.fillStyle = color;
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(-6, 0);
+        g.lineTo(4, 0);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(7, 0);
+        g.lineTo(3, -2.3);
+        g.lineTo(3, 2.3);
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
+      const salvoDepth = ["#f0e2a0", "#ffc478", "#b7ebc4"];
+      for (const item of spentTrails) torpPath(item.trail, "rgba(240, 226, 160, .35)");
+      for (const shot of ownShots) {
+        const tint = salvoDepth[(shot.salvo || 1) % 3];
+        torpPath(shot.trail, tint);
+        torpMark(shot, tint);
+      }
+      for (const shot of enemyShots) {
+        torpPath(shot.trail, shot.mode === "wake" ? "rgba(255, 190, 140, .75)" : "rgba(255, 138, 98, .65)");
+        torpMark(shot, "#ff8a62");
+      }
+      for (const shot of allyShots) {
+        torpPath(shot.trail, "rgba(120, 220, 150, .7)");
+        torpMark(shot, "#7ddea0");
+      }
+    }
+
+    function drawProfile() {
+      const c = document.getElementById("profile");
+      if (!c) return;
+      const g = c.getContext("2d");
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = c.width / dpr, h = c.height / dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = "#e7edf1";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#d5e4ea";
+      g.fillRect(0, 18, w, h - 18);
+      g.strokeStyle = "#6d8aa0";
+      g.beginPath(); g.moveTo(0, 18); g.lineTo(w, 18); g.stroke();
+      g.fillStyle = "#31404c";
+      g.font = "9px Courier New, monospace";
+      g.textAlign = "right";
+      g.fillText("SURFACE", w - 6, 12);
+      g.textAlign = "left";
+      const top = 22, bottom = h - 14;
+      const depthY = top + ((depth - 20) / 380) * (bottom - top);
+      g.fillStyle = "#8aa0ae";
+      g.fillRect(0, h - 10, w, 10);
+      g.strokeStyle = "rgba(70, 100, 120, .35)";
+      for (let m = 50; m <= 350; m += 50) {
+        const y = top + ((m - 20) / 380) * (bottom - top);
+        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+      }
+      const cx = w * 0.5;
+      const cy = clamp(depthY, top + 16, bottom - 16);
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(rad(clamp(pitch * 2.2, -28, 28)));
+      g.scale(0.72, 0.72);
+      g.fillStyle = "#5d6c78";
+      g.beginPath();
+      g.moveTo(-46, 0);
+      g.quadraticCurveTo(-36, -9, -8, -10);
+      g.lineTo(26, -8);
+      g.quadraticCurveTo(48, -3, 52, 0);
+      g.quadraticCurveTo(48, 4, 26, 9);
+      g.lineTo(-10, 10);
+      g.quadraticCurveTo(-36, 9, -46, 0);
+      g.fill();
+      g.fillStyle = "#3f4c56";
+      g.fillRect(-4, -18, 14, 9);
+      g.fillRect(2, -24, 3, 7);
+      g.fillStyle = "#e0b43a";
+      g.fillRect(-52, -8, 10, 16);
+      g.strokeStyle = own.immobilized ? "#ff5a4a" : "#8a7014";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(-50, 0, 5, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = "#f0d78a";
+      g.fillRect(50, -3, 7, 6);
+      g.fillRect(-58, -3, 6, 6);
+      g.restore();
+
+      if (view === "attack") {
+        const shotDepth = shotDepthValue();
+        const shotY = top + ((clamp(shotDepth, 10, 300) - 20) / 380) * (bottom - top);
+        const locked = contacts.find((c) => c.id === selectedId);
+        const fireCourse = locked ? relContact(locked).bearing : heading;
+        const sternShot = Math.abs(angleDelta(heading, fireCourse)) > 90;
+        g.strokeStyle = "#8a7014";
+        g.setLineDash([4, 3]);
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(sternShot ? cx - 42 : cx + 42, cy);
+        g.lineTo(sternShot ? 8 : w - 8, shotY);
+        g.stroke();
+        g.setLineDash([]);
+      }
+      g.fillStyle = "#31404c";
+      g.font = "9px Courier New, monospace";
+      g.fillText(Math.round(depth) + "m", 4, 12);
+
+      const lead = ownShots[0];
+      if (lead) {
+        const shotY = top + ((lead.depth - 20) / 380) * (bottom - top);
+        const run = Math.min(1, lead.travel / shotRange(lead));
+        g.fillStyle = "#8a7014";
+        g.beginPath();
+        g.arc(cx + 42 + run * (w - cx - 54), shotY, 3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
+    function shotDepthValue() {
+      const n = Number(document.getElementById("torpDepth").value);
+      if (!Number.isFinite(n)) return 120;
+      return clamp(Math.round(n), 10, 300);
+    }
+
+    function refreshAttack() {
+      const target = contacts.find((c) => c.id === selectedId);
+      const shotDepth = controlMode === "easy" && target
+        ? (target.depth <= 8 ? 12 : Math.round(target.depth))
+        : shotDepthValue();
+      const visible = contacts.map((c) => ({ c, rel: relContact(c) })).filter((x) => x.rel.range <= rangeKm);
+      const key = visible.map(({ c, rel }) => c.id + (c.id === selectedId ? "*" : "") + (playerPicture(c) || "") + (sonarMode === "active" && sonarMark.has(c.id) && rel.range <= rangeKm ? "d" + Math.round(c.depth) : "b" + depthBandLabel(c.depth))).join("|");
+      if (key !== contactListKey) {
+        contactListKey = key;
+        document.getElementById("contactList").innerHTML = visible.map(({ c, rel }) => `
+          <button class="contact ${c.id === selectedId ? "active" : ""}" data-id="${c.id}">
+            <span>${c.id} · ${c.label}<small>${(SUB_TYPES[c.type] && SUB_TYPES[c.type].name) || c.hull} · ${c.speed} kt${playerPicture(c) === "clear" ? " · " + Math.round(c.depth) + " m" : playerPicture(c) ? " · " + depthBandLabel(c.depth) : ""}</small></span>
+            <span class="rng">${rel.range.toFixed(1)} km</span>
+          </button>`).join("");
+        document.querySelectorAll(".contact").forEach((btn) => {
+          btn.onclick = () => toggleLock(btn.dataset.id);
+        });
+      } else {
+        visible.forEach(({ c, rel }) => {
+          const row = document.querySelector('.contact[data-id="' + c.id + '"] .rng');
+          if (row) row.textContent = rel.range.toFixed(1) + " km";
+        });
+      }
+      if (!target) {
+        document.getElementById("torpPreview").textContent = "NO LOCK";
+        return;
+      }
+      const range = relContact(target).range;
+      if (range > torpedoSpec(playerTorpedoKind()).rangeKm) document.getElementById("torpPreview").textContent = "LOCKED: " + target.id + " · OUT OF RANGE";
+      else if (!depthBand(target.depth, shotDepth)) document.getElementById("torpPreview").textContent = "LOCKED: " + target.id + " · DEPTH MISS";
+      else document.getElementById("torpPreview").textContent = "LOCKED: " + target.id;
+    }
+
+    function hitSection(target, x, y) {
+      const dx = x - target.x, dy = y - target.y;
+      const along = dx * Math.sin(rad(target.heading)) + dy * Math.cos(rad(target.heading));
+      if (along > 0.05) return "bow";
+      if (along < -0.11) return "propeller";
+      if (along < -0.05) return "stern";
+      return "amidships";
+    }
+
+    function applySubHit(target, section) {
+      if (!target.hits) target.hits = [];
+      target.hits.push(section);
+      const critical = isCriticalSection(section);
+      target.damageText = critical
+        ? "CRITICAL - " + sectionName(section)
+        : section === "propeller" ? "HIT - Propeller · IMMOBILIZED" : "HIT - " + sectionName(section);
+      target.damageText += "  " + target.hits.length + "/3";
+      if (section === "propeller") {
+        target.immobilized = true;
+        target.speed = 0;
+      }
+      const sunk = critical || target.hits.length >= 3;
+      if (sunk) {
+        target.sinking = true;
+        target.sinkAge = 0;
+        target.speed = 0;
+        target.damageText = "SINKING - " + target.damageText;
+      }
+      document.getElementById("damageReadout").textContent = target.id + "  " + target.damageText;
+      refreshHpStatus();
+      return sunk;
+    }
+
+    function finishShot(shot, hit, x, y, text) {
+      impact = { x, y, hit, age: 0 };
+      if (shot) {
+        shot.trail.push({ x, y, depth: shot.depth, speed: shot.speed || 0 });
+        spentTrails.push({ trail: shot.trail, age: 0, salvo: shot.salvo || 1 });
+      }
+      const target = shot ? contacts.find((c) => c.id === shot.targetId) : null;
+      if (hit && target && target.hull === "sub") {
+        let section = hitSection(target, x, y);
+        if (demoRun && target.id === "C-22" && !(target.hits && target.hits.length)) section = "bow";
+        if (forcePropHit) { section = "propeller"; forcePropHit = false; }
+        const sunk = applySubHit(target, section);
+        playSound(sunk ? "blast" : "hit");
+        showResult(true, (sunk ? "SUNK  " : "") + target.damageText + "  " + target.id);
+        if (!sunk) selectedId = target.id;
+        else selectedId = null;
+        if (demoRun && target.id === "C-22" && !sunk) demoFollowUp = 2.6;
+      } else {
+        showResult(hit, text);
+      }
+      ownShots = ownShots.filter((item) => item !== shot);
+      torpedo = ownShots[0] || null;
+      trail = torpedo ? torpedo.trail : [];
+      if (!ownShots.length) document.getElementById("lampTube").classList.remove("warn");
+    }
+
+    function ensureC22() {
+      if (!contacts.some((c) => c.id === "C-22")) contacts.push({ ...C22_START });
+      const c = contacts.find((item) => item.id === "C-22");
+      c.sinking = false;
+      c.sinkAge = 0;
+      c.speed = 8;
+      c.hits = [];
+      c.damageText = "";
+      c.x = C22_START.x;
+      c.y = C22_START.y;
+      document.getElementById("damageReadout").textContent = "DAMAGE —";
+    }
+
+    function updateAmmo() {
+      document.getElementById("torpCountReadout").textContent = String(torpCount);
+      document.getElementById("mineCountReadout").textContent = String(mineCount);
+      document.getElementById("torpCountAttack").textContent = "TORPEDOES: " + torpCount + " / " + torpLoad();
+      document.getElementById("mineCountAttack").textContent = "MINES: " + mineCount + " / " + mineLoad();
+      document.getElementById("mineCountDrive").textContent = "MINES " + mineCount + " / " + mineLoad();
+      document.getElementById("typeReadout").textContent = ownSpec().name;
+      document.getElementById("sensorReadout").textContent = sensorRange().toFixed(1) + " KM";
+      document.getElementById("btnSubType").textContent = own.subType === "recon" ? "RECON" : own.subType === "mine" ? "MINE" : own.subType === "repair" ? "REPAIR" : own.subType === "attack" ? "ATTACK" : "BAL";
+      document.getElementById("typeReadout").textContent = ownSpec().name;
+      const launch = document.getElementById("btnLaunch");
+      launch.disabled = torpCount <= 0 || own.downed;
+      launch.textContent = torpCount <= 0 ? "NO TORPEDOES" : "TORPEDO LAUNCH";
+      const mineBtn = document.getElementById("btnMine");
+      mineBtn.disabled = mineCount <= 0 || own.downed;
+      mineBtn.textContent = mineCount <= 0 ? "NO MINES" : "LAY MINE";
+    }
+    function reloadAmmo() {
+      torpCount = torpLoad();
+      mineCount = mineLoad();
+      updateAmmo();
+    }
+
+    function makeShot(origin, course, aimDepth, kind, targetId, shooter) {
+      const spec = torpedoSpec(kind);
+      const runDepth = clamp(aimDepth, spec.minDepth, spec.maxDepth);
+      return {
+        x: origin.x, y: origin.y, px: origin.x, py: origin.y,
+        course, depth: origin.depth, aimDepth: runDepth, homeDepth: null, depthRate: 0, plane: 0,
+        speed: spec.launchKt, spec, targetId, travel: 0,
+        trail: [{ x: origin.x, y: origin.y, depth: origin.depth, speed: spec.launchKt }],
+        mode: "runout", searchAge: 0, shooter, armed: 0, launchCourse: course,
+      };
+    }
+    function tubePoint(x, y, hdg, course) {
+      const stern = Math.abs(angleDelta(hdg, course)) > 90;
+      const along = stern ? -HULL_LEN : HULL_LEN;
+      return {
+        x: x + Math.sin(rad(hdg)) * along,
+        y: y + Math.cos(rad(hdg)) * along,
+        tube: stern ? "stern" : "bow",
+      };
+    }
+    function launchAt(target, course, shotDepth, spread) {
+      if (!target || ownShots.length) return;
+      if (torpCount <= 0) {
+        showResult(false, "NO TORPEDOES");
+        updateAmmo();
+        return;
+      }
+      const kind = playerTorpedoKind();
+      const want = spread === false ? 1 : Math.min(3, torpCount);
+      const offsets = want === 1 ? [0] : want === 2 ? [-2.4, 2.4] : [-3.2, 0, 3.2];
+      const tube = tubePoint(own.x, own.y, heading, course);
+      for (const offset of offsets) {
+        torpCount -= 1;
+        const shot = makeShot({ x: tube.x, y: tube.y, depth }, wrap(course + offset), shotDepth, kind, target.id, "OWN");
+        shot.tube = tube.tube;
+        shot.side = "own";
+        shot.salvo = offsets.length === 1 ? 1 : ownShots.length;
+        ownShots.push(shot);
+      }
+      updateAmmo();
+      torpedo = ownShots[0];
+      trail = torpedo.trail;
+      impact = null;
+      noteLaunch(tube.x, tube.y);
+      playSound("launch");
+      document.getElementById("lampTube").classList.add("warn");
+      showResult(true, (want > 1 ? "SPREAD AWAY  " : "TUBE AWAY  ") + tube.tube.toUpperCase() + "  " + target.id + "  " + torpedoSpec(kind).name);
+    }
+
+    function fireDemoShot() {
+      const target = contacts.find((c) => c.id === "C-22");
+      if (!target || target.sinking || ownShots.length) return;
+      selectedId = "C-22";
+      const course = relContact(target).bearing;
+      heading = course;
+      yawRate = 0;
+      rudder = 0;
+      rudderOrder = 0;
+      document.getElementById("torpDepth").value = String(target.depth <= 8 ? 12 : Math.round(target.depth));
+      contactListKey = "";
+      launchAt(target, course, shotDepthValue(), false);
+    }
+
+    function playDemo() {
+      demoArmed = false;
+      demoRun = true;
+      demoFollowUp = 0;
+      reloadAmmo();
+      setControlMode("full");
+      ensureC22();
+      setView("attack");
+      setSonarMode("active");
+      fireDemoShot();
+    }
+
+    function ownNoiseKt() {
+      if (own.sunk || own.downed) return 0;
+      if (playerStealth()) return 0.15;
+      let n = Math.abs(boatSpeed) * (propOn ? 1 : 0.22);
+      if (sonarMode === "active") n += propOn ? 14 : 10;
+      return n;
+    }
+    function ownHearRange() {
+      if (own.sunk || own.downed) return 0.4;
+      if (playerStealth()) return STEALTH_RANGE;
+      if (sonarMode === "active") return propOn ? 6.4 : 4.6;
+      return propOn ? 2.4 + Math.abs(boatSpeed) * 0.08 : 1.15;
+    }
+    function drawOwnNoise(cx, cy, radius) {
+      const hear = ownHearRange();
+      const px = radius * clamp(hear / 6.6, playerStealth() ? 0.04 : 0.16, 0.92);
+      ctx.save();
+      ctx.setLineDash(sonarMode === "active" ? [4, 3] : [2, 5]);
+      ctx.strokeStyle = sonarMode === "active" ? "rgba(255, 186, 84, .9)" : propOn ? "rgba(140, 220, 160, .42)" : "rgba(140, 220, 160, .2)";
+      ctx.lineWidth = sonarMode === "active" ? 2 : 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, px, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = sonarMode === "active" ? "#ffd089" : "rgba(170, 230, 180, .75)";
+      ctx.font = "9px Courier New, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(playerStealth() ? "QUIET" : sonarMode === "active" ? "NOISE LOUD" : propOn ? "NOISE" : "NOISE LOW", cx + px * 0.62, cy - px * 0.62);
+      ctx.restore();
+    }
+    function setProp(on) {
+      propOn = on;
+      const btn = document.getElementById("btnProp");
+      btn.textContent = propOn ? "PROP ON" : "PROP OFF";
+      btn.classList.toggle("cut", !propOn);
+    }
+
+    function step(dt) {
+      const ordered = (own.downed || own.sunk || own.immobilized || !propOn) ? 0 : THROTTLE[throttleIdx].kt;
+      const accel = propOn && !own.immobilized ? 10 : 2.4;
+      boatSpeed += clamp(ordered - boatSpeed, -accel * dt, accel * dt);
+      if (Math.abs(boatSpeed) < 0.05 && ordered === 0) boatSpeed = 0;
+      const speed = boatSpeed;
+      const nx = own.x + Math.sin(rad(heading)) * (speed / 3600) * dt * SHIP_MOVE;
+      const ny = own.y + Math.cos(rad(heading)) * (speed / 3600) * dt * SHIP_MOVE;
+      own.x = nx;
+      own.y = ny;
+      resolveTerrain(dt);
+      if (own.x > PATROL_X) { own.x = PATROL_X; boundaryWarn = 2.4; throttleIdx = Math.min(throttleIdx, 2); }
+      if (own.x < -PATROL_X) { own.x = -PATROL_X; boundaryWarn = 2.4; throttleIdx = Math.min(throttleIdx, 2); }
+      const atHome = !own.sunk && Math.hypot(own.x - HOME_BASE.x, own.y - HOME_BASE.y) <= HOME_BASE.r;
+      if (atHome && !homeInside) {
+        reloadAmmo();
+        showResult(true, "HOME BASE  REARMED");
+      }
+      homeInside = atHome;
+      if (Math.abs(own.x) > PATROL_X - 0.55 || own.y > ENEMY_SHORE_Y - 0.7 || own.y < FRIENDLY_SHORE_Y + 0.7) boundaryWarn = Math.max(boundaryWarn, 0.4);
+
+      if (controlMode === "easy") {
+        orderedDepth = 120;
+        planes = 0;
+      }
+      const dive = (orderedDepth - depth);
+      const rate = clamp(dive * 0.55, -14, 14) + planes * 10;
+      depthRate = rate;
+      depth = clamp(depth + rate * dt, 20, 400);
+      resolveTerrain(0);
+      pushWake(ownWake, own.x, own.y, heading);
+      const targetPitch = clamp(rate * 1.35 + planes * 8, -22, 22);
+      pitch += (targetPitch - pitch) * Math.min(1, dt * 3.2);
+
+      if (controlMode === "easy" && selectedId) {
+        const t = contacts.find((c) => c.id === selectedId);
+        if (t && !t.sinking) {
+          const desired = relContact(t).bearing;
+          let delta = ((desired - heading + 540) % 360) - 180;
+          rudderOrder = clamp(delta / 18, -1, 1);
+          wheelAngle = rudderOrder * 72;
+        }
+      } else if (orderedHeading != null) {
+        let delta = ((orderedHeading - heading + 540) % 360) - 180;
+        if (Math.abs(delta) < 1.0 && Math.abs(yawRate) < 0.6) {
+          rudderOrder = 0;
+          orderedHeading = null;
+          document.getElementById("orderReadout").textContent = "ON HEADING";
+        } else {
+          rudderOrder = clamp(delta / 16, -1, 1);
+          wheelAngle = rudderOrder * 72;
+        }
+      } else if (intercept && selectedId) {
+        const t = contacts.find((c) => c.id === selectedId);
+        if (t) {
+          const desired = relContact(t).bearing;
+          let delta = ((desired - heading + 540) % 360) - 180;
+          rudderOrder = clamp(delta / 18, -1, 1);
+          wheelAngle = rudderOrder * 72;
+        }
+      }
+      rudder += (rudderOrder - rudder) * Math.min(1, dt * 2.1);
+      const speedAbs = Math.abs(speed);
+      const maxYaw = speedAbs < 0.35 ? 0.35 : (1.6 + speedAbs * 0.95);
+      const targetYaw = rudder * maxYaw;
+      yawRate += (targetYaw - yawRate) * Math.min(1, dt * 0.85);
+      heading = wrap(heading + yawRate * dt);
+
+      for (const c of contacts) {
+        if (c.sinking) {
+          c.sinkAge += dt;
+          continue;
+        }
+        if (c.immobilized) continue;
+        if (c.propOn == null || c.kind === "friendly") c.propOn = true;
+        c.sonarTimer = (c.sonarTimer || 6) - dt;
+        if (c.sonarTimer <= 0) {
+          c.sonarMode = c.sonarMode === "active" ? "passive" : "active";
+          c.sonarTimer = c.sonarMode === "active" ? 6 + Math.random() * 3 : 8 + Math.random() * 5;
+          if (c.kind !== "friendly" && quietType(c.type) && c.sonarMode === "passive") c.propOn = Math.random() < 0.45 ? false : true;
+          else c.propOn = true;
+          contactListKey = "";
+        }
+        if (c.propOn === false) c.speed = Math.max(0, c.speed - 3.2 * dt);
+        else if (c.speed < 4) c.speed = Math.min(8, c.speed + 2.4 * dt);
+        if (c.fireCool == null) c.fireCool = 8;
+        if (c.torps == null) c.torps = contactSpec(c).torps;
+        c.fireCool -= dt;
+        if (c.kind === "friendly" && own.downed && !own.sunk && sosSent) {
+          c.heading = wrap(deg(Math.atan2(own.wreckX - c.x, own.wreckY - c.y)));
+        } else if (c.kind === "friendly" || c.kind === "hostile") {
+          const foe = pickBotTarget(c);
+          if (foe) {
+            const dist = Math.hypot(foe.x - c.x, foe.y - c.y);
+            const picture = botPicture(c, foe);
+            if (picture && dist > 0.2) {
+              const want = wrap(deg(Math.atan2(foe.x - c.x, foe.y - c.y)));
+              const rate = (picture === "clear" ? 28 : picture === "medium" ? 16 : 10) * dt;
+              c.heading = wrap(c.heading + clamp(angleDelta(c.heading, want), -rate, rate));
+            } else if (c.kind === "hostile") {
+              const want = c.type === "attack" || c.type === "balanced" ? 180 : 180;
+              c.heading = wrap(c.heading + clamp(angleDelta(c.heading, want), -10 * dt, 10 * dt));
+            } else {
+              c.heading = wrap(c.heading + clamp(angleDelta(c.heading, 0), -10 * dt, 10 * dt));
+            }
+            const aimOff = Math.abs(angleDelta(c.heading, wrap(deg(Math.atan2(foe.x - c.x, foe.y - c.y)))));
+            if (picture && picture !== "noise" && dist < 2.7 && dist > 0.28 && aimOff < 32 && c.fireCool <= 0 && c.torps > 0) {
+              fireBotShot(c, foe);
+            }
+          }
+          if (c.kind === "hostile") {
+            const seenMine = mines.find((m) => m.owner === "player" && enemyDetectsMine(c, m));
+            if (seenMine) {
+              const away = wrap(deg(Math.atan2(c.x - seenMine.x, c.y - seenMine.y)));
+              c.heading = wrap(c.heading + clamp(angleDelta(c.heading, away), -18 * dt, 18 * dt));
+            }
+          }
+        }
+        c.x += Math.sin(rad(c.heading)) * (c.speed / 3600) * dt * SHIP_MOVE;
+        c.y += Math.cos(rad(c.heading)) * (c.speed / 3600) * dt * SHIP_MOVE;
+        if (c.depthBase == null) c.depthBase = c.depth;
+        c.depthPhase = (c.depthPhase || 0) + dt;
+        const depthSwing = c.hull === "surface" ? 0 : 6;
+        const prevDepth = c.depth;
+        c.depth = clamp(c.depthBase + Math.sin(c.depthPhase * 0.45 + c.id.charCodeAt(2)) * depthSwing, 20, 360);
+        c.depthRate = dt > 0 ? (c.depth - prevDepth) / dt : 0;
+        if (c.prevHeading == null) c.prevHeading = c.heading;
+        c.yawRate = dt > 0 ? angleDelta(c.prevHeading, c.heading) / dt : 0;
+        c.prevHeading = c.heading;
+        if (!c.wake) c.wake = [];
+        pushWake(c.wake, c.x, c.y, c.heading);
+        if (Math.abs(c.x) > PATROL_X || c.y > ENEMY_SHORE_Y - 0.25 || c.y < FRIENDLY_SHORE_Y + 0.25) {
+          c.heading = wrap(c.heading + 180);
+          c.x = clamp(c.x, -PATROL_X, PATROL_X);
+          c.y = clamp(c.y, FRIENDLY_SHORE_Y + 0.25, ENEMY_SHORE_Y - 0.25);
+        }
+      }
+      for (let i = contacts.length - 1; i >= 0; i--) {
+        if (contacts[i].sinking && contacts[i].sinkAge > 3.4) {
+          contacts.splice(i, 1);
+          contactListKey = "";
+        }
+      }
+      ageWakes(ownWake, dt);
+      for (const c of contacts) if (c.wake) ageWakes(c.wake, dt);
+      for (let i = ownShots.length - 1; i >= 0; i--) {
+        const shot = ownShots[i];
+        stepTorpedo(shot, dt, false);
+        const struck = contacts.find((c) => !c.sinking && c.kind !== "friendly" && (
+          segmentHits(shot.px, shot.py, shot.x, shot.y, c.x, c.y, PROX_RADIUS) ||
+          Math.hypot(shot.x - c.x, shot.y - c.y) <= PROX_RADIUS
+        ));
+        if (struck && shot.armed > 0.8 && shot.travel > 0.12 && depthBand(struck.depth, shot.depth)) {
+          shot.targetId = struck.id;
+          finishShot(shot, true, shot.x, shot.y, "HIT  " + struck.id);
+        } else if (shot.travel >= shotRange(shot)) {
+          finishShot(shot, false, shot.x, shot.y, "MISS  TRACK");
+        }
+      }
+      torpedo = ownShots[0] || null;
+      trail = torpedo ? torpedo.trail : trail;
+      checkMineImpacts(dt);
+      if (impact) {
+        impact.age += dt;
+        if (impact.age > 2.4) impact = null;
+      }
+      for (let i = spentTrails.length - 1; i >= 0; i--) {
+        spentTrails[i].age += dt;
+        if (spentTrails[i].age > 4.2) spentTrails.splice(i, 1);
+      }
+      if (bannerTimer > 0) {
+        bannerTimer -= dt;
+        if (bannerTimer <= 0) document.getElementById("resultBanner").classList.remove("show");
+      }
+      checkAreaEntry();
+      if (areaAlert) {
+        areaAlert.age += dt;
+        if (areaAlert.age > 7) {
+          areaAlert = null;
+          document.getElementById("areaAlert").hidden = true;
+          document.body.classList.remove("area-warn");
+        }
+      }
+      if (boundaryWarn > 0) {
+        boundaryWarn -= dt;
+        if (boundaryWarn > 1.6) showResult(false, "PATROL LIMIT");
+      }
+      const inNukeRange = shoreDistance() <= NUKE_RANGE;
+      const nukeBtn = document.getElementById("btnNuke");
+      nukeBtn.disabled = !inNukeRange || own.downed;
+      document.getElementById("nukeReadout").textContent = inNukeRange
+        ? (nukeArmed ? "ARMED · " + shoreDistance().toFixed(1) + " KM TO ENEMY SHORE" : "IN RANGE · " + shoreDistance().toFixed(1) + " KM")
+        : "OUTSIDE LAUNCH RANGE · " + shoreDistance().toFixed(1) + " KM";
+      if (!inNukeRange) nukeArmed = false;
+      document.getElementById("btnRevive").hidden = !(own.downed && !own.sunk && own.hits < 3 && sosSent && allyNearWreck());
+      refreshHpStatus();
+      if (demoFollowUp > 0) {
+        demoFollowUp -= dt;
+        if (demoFollowUp <= 0) {
+          demoFollowUp = 0;
+          fireDemoShot();
+        }
+      }
+
+      for (const ping of launchPings) ping.age += dt;
+      for (let i = launchPings.length - 1; i >= 0; i--) {
+        if (launchPings[i].age > 7) launchPings.splice(i, 1);
+      }
+
+      layerTimer -= dt;
+      if (layerTimer <= 0) {
+        const layer = contacts.find((c) => c.role === "minelayer");
+        const laid = mines.filter((m) => m.owner === "layer").length;
+        if (layer && laid < LAYER_MINE_CAP) deployMine(layer.x, layer.y, layer.depth, "layer");
+        layerTimer = 9;
+      }
+      for (let i = enemyShots.length - 1; i >= 0; i--) {
+        const shot = enemyShots[i];
+        stepTorpedo(shot, dt, true);
+        const close = segmentHits(shot.px, shot.py, shot.x, shot.y, own.x, own.y, PROX_RADIUS) || Math.hypot(shot.x - own.x, shot.y - own.y) <= PROX_RADIUS;
+        if (!own.sunk && shot.armed > 0.8 && shot.travel > 0.12 && close && depthBand(depth, shot.depth)) {
+          enemyShots.splice(i, 1);
+          hitOwnBoat(hitSection({ x: own.x, y: own.y, heading }, shot.x, shot.y));
+          continue;
+        }
+        const ally = contacts.find((c) => c.kind === "friendly" && !c.sinking && (
+          segmentHits(shot.px, shot.py, shot.x, shot.y, c.x, c.y, PROX_RADIUS) ||
+          Math.hypot(shot.x - c.x, shot.y - c.y) <= PROX_RADIUS
+        ));
+        if (ally && shot.armed > 0.8 && shot.travel > 0.12 && depthBand(ally.depth, shot.depth)) {
+          enemyShots.splice(i, 1);
+          const sunk = applySubHit(ally, hitSection(ally, shot.x, shot.y));
+          playSound(sunk ? "blast" : "hit");
+          showResult(false, (sunk ? "FRIENDLY SUNK  " : "FRIENDLY HIT  ") + ally.id);
+          continue;
+        }
+        if (shot.travel >= shotRange(shot)) enemyShots.splice(i, 1);
+      }
+      for (let i = allyShots.length - 1; i >= 0; i--) {
+        const shot = allyShots[i];
+        stepTorpedo(shot, dt, false);
+        const struck = contacts.find((c) => c.kind === "hostile" && !c.sinking && (
+          segmentHits(shot.px, shot.py, shot.x, shot.y, c.x, c.y, PROX_RADIUS) ||
+          Math.hypot(shot.x - c.x, shot.y - c.y) <= PROX_RADIUS
+        ));
+        if (struck && shot.armed > 0.8 && shot.travel > 0.12 && depthBand(struck.depth, shot.depth)) {
+          allyShots.splice(i, 1);
+          const sunk = applySubHit(struck, hitSection(struck, shot.x, shot.y));
+          playSound(sunk ? "blast" : "hit");
+          showResult(true, (sunk ? "ALLY SUNK  " : "ALLY HIT  ") + struck.id);
+          continue;
+        }
+        if (shot.travel >= shotRange(shot)) allyShots.splice(i, 1);
+      }
+      checkMatchEnd(dt);
+    }
+
+    function pushWake(list, x, y, hdg) {
+      const last = list[list.length - 1];
+      if (last && Math.hypot(x - last.x, y - last.y) < 0.04) return;
+      list.push({ x, y, heading: hdg, age: 0 });
+      if (list.length > 90) list.shift();
+    }
+    function ageWakes(list, dt) {
+      for (const p of list) p.age += dt;
+      while (list.length && list[0].age > WAKE_LIFE) list.shift();
+    }
+    function angleDelta(from, to) {
+      return ((to - from + 540) % 360) - 180;
+    }
+    function turnToward(course, desired, dt, turnRate) {
+      const delta = angleDelta(course, desired);
+      const maxTurn = (turnRate || TORP_TURN) * dt;
+      return wrap(course + clamp(delta, -maxTurn, maxTurn));
+    }
+    function shotSide(shot, enemyShot) {
+      if (shot && shot.side) return shot.side;
+      return enemyShot ? "hostile" : "own";
+    }
+    function noiseSources(enemyShot, shot) {
+      const side = shotSide(shot, enemyShot);
+      const speed = ownNoiseKt();
+      const list = [];
+      if (side === "hostile") {
+        list.push({ id: "OWN", x: own.x, y: own.y, depth, speed, depthRate, yawRate, wake: ownWake, sinking: own.downed || own.sunk, hear: ownHearRange() });
+      }
+      for (const c of contacts) {
+        if (c.sinking) continue;
+        if (side === "hostile" && c.kind === "hostile") continue;
+        if (side !== "hostile" && c.kind === "friendly") continue;
+        list.push({ id: c.id, x: c.x, y: c.y, depth: c.depth, speed: c.immobilized ? 0 : c.speed, depthRate: c.depthRate || 0, yawRate: c.yawRate || 0, wake: c.wake || [], sinking: false });
+      }
+      const shooter = shot && shot.shooter ? shot.shooter : (side === "hostile" ? null : "OWN");
+      return list.filter((src) => src.id !== shooter);
+    }
+    function rockBlocks(x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy || 1;
+      for (const r of rocks) {
+        let t = ((r.x - x1) * dx + (r.y - y1) * dy) / len2;
+        t = clamp(t, 0, 1);
+        if (t <= 0.02 || t >= 0.98) continue;
+        if (Math.hypot(x1 + dx * t - r.x, y1 + dy * t - r.y) < r.r * 1.35) return true;
+      }
+      return false;
+    }
+    function terrainMasks(src) {
+      return src.depth >= seabedAt(src.x, src.y) - 26;
+    }
+    function heardLoudness(shot, src) {
+      const spec = shot.spec || TORP_MK48;
+      const dx = src.x - shot.x, dy = src.y - shot.y;
+      const range = Math.hypot(dx, dy);
+      const hear = src.hear || NOISE_RANGE;
+      if (range > hear || range < 0.03) return 0;
+      const brg = wrap(deg(Math.atan2(dx, dy)));
+      const off = Math.abs(angleDelta(shot.course, brg));
+      if (off > spec.seekerDeg) return 0;
+      const elev = Math.abs(deg(Math.atan2(src.depth - shot.depth, Math.max(8, range * 1000))));
+      if (elev > spec.vertDeg) return 0;
+      if (rockBlocks(shot.x, shot.y, src.x, src.y) || terrainMasks(src)) return 0;
+      let loud = (src.speed < 1.2 ? 0.18 : 0.45 + src.speed / 16) / (0.28 + range * range * 0.55);
+      loud *= 1 - off / (spec.seekerDeg + 12);
+      if ((shot.depth - THERMOCLINE_M) * (src.depth - THERMOCLINE_M) < 0) loud *= 0.24;
+      if (!depthBand(src.depth, shot.depth)) loud *= 0.08;
+      if (Math.abs(src.depthRate || 0) > 7) loud *= 0.22;
+      if (Math.abs(src.yawRate || 0) > 6) loud *= 0.18;
+      return loud;
+    }
+    function wakeAim(shot, enemyShot) {
+      let best = null;
+      const wakes = [];
+      const side = shotSide(shot, enemyShot);
+      if (side === "hostile") wakes.push(ownWake);
+      for (const c of contacts) {
+        if (c.id === shot.shooter) continue;
+        if (side === "hostile" && c.kind !== "friendly") continue;
+        if (side !== "hostile" && c.kind === "friendly") continue;
+        wakes.push(c.wake || []);
+      }
+      for (const wake of wakes) {
+        for (let i = 0; i < wake.length; i++) {
+          const p = wake[i];
+          const d = Math.hypot(p.x - shot.x, p.y - shot.y);
+          if (d > 0.42) continue;
+          const ahead = angleDelta(shot.course, wrap(deg(Math.atan2(p.x - shot.x, p.y - shot.y))));
+          if (Math.abs(ahead) > 80) continue;
+          const newer = wake[Math.min(wake.length - 1, i + 4)] || p;
+          if (!best || d < best.d) best = { d, x: newer.x, y: newer.y };
+        }
+      }
+      return best;
+    }
+    function steerHoming(shot, dt, enemyShot) {
+      const spec = shot.spec || TORP_MK48;
+      if (shot.launchCourse == null) shot.launchCourse = shot.course;
+      let best = null;
+      for (const src of noiseSources(enemyShot, shot)) {
+        if (src.speed < 3) continue;
+        const dx = src.x - shot.x, dy = src.y - shot.y;
+        const brg = wrap(deg(Math.atan2(dx, dy)));
+        if (Math.abs(angleDelta(shot.launchCourse, brg)) > spec.seekerDeg) continue;
+        const loud = heardLoudness(shot, src);
+        if (!best || loud > best.loud) best = { brg, loud, depth: src.depth };
+      }
+      let desired = shot.course;
+      if (best && best.loud >= 0.28) {
+        desired = best.brg;
+        shot.mode = "acoustic";
+        shot.homeDepth = Math.min(best.depth, spec.maxDepth);
+      } else {
+        const wake = wakeAim(shot, enemyShot);
+        if (wake && spec.wake > 0.5) {
+          desired = wrap(deg(Math.atan2(wake.x - shot.x, wake.y - shot.y)));
+          shot.mode = "wake";
+          shot.homeDepth = null;
+        } else {
+          shot.mode = shot.mode === "acoustic" || shot.mode === "wake" || shot.mode === "search" ? "search" : "runout";
+          shot.homeDepth = null;
+        }
+      }
+      const limit = spec.seekerDeg;
+      const aimOff = clamp(angleDelta(shot.launchCourse, desired), -limit, limit);
+      desired = wrap(shot.launchCourse + aimOff);
+      shot.course = turnToward(shot.course, desired, dt, spec.turn);
+      const courseOff = clamp(angleDelta(shot.launchCourse, shot.course), -limit, limit);
+      shot.course = wrap(shot.launchCourse + courseOff);
+    }
+    function guideTorpedoDepth(shot, dt) {
+      const spec = shot.spec || TORP_MK48;
+      let aim = shot.homeDepth != null ? shot.homeDepth : (shot.aimDepth != null ? shot.aimDepth : shot.depth);
+      aim = clamp(aim, spec.minDepth, spec.maxDepth);
+      const err = aim - shot.depth;
+      shot.plane = clamp(err / 22, -1, 1);
+      const wantRate = shot.plane * spec.climb;
+      const lag = Math.min(1, dt * spec.depthLag);
+      shot.depthRate = (shot.depthRate || 0) + (wantRate - (shot.depthRate || 0)) * lag;
+      shot.depthRate *= Math.exp(-0.35 * dt);
+      const before = shot.depth;
+      shot.depth = clamp(shot.depth + shot.depthRate * dt, spec.minDepth, spec.maxDepth);
+      if (shot.depth === spec.maxDepth || shot.depth === spec.minDepth) shot.depthRate = 0;
+      if (dt > 0) shot.depthRate = (shot.depth - before) / dt;
+    }
+    function stepTorpedo(shot, dt, enemyShot) {
+      const spec = shot.spec || TORP_MK48;
+      if (!shot.spec) shot.spec = spec;
+      steerHoming(shot, dt, enemyShot);
+      const want = shot.mode === "acoustic" || shot.mode === "wake" ? spec.attackKt : spec.cruiseKt;
+      shot.speed = (shot.speed || spec.launchKt) + clamp(want - (shot.speed || spec.launchKt), -spec.accel * dt, spec.accel * dt);
+      shot.px = shot.x;
+      shot.py = shot.y;
+      const stepKm = (shot.speed / 3600) * dt * TORP_MOVE;
+      shot.x += Math.sin(rad(shot.course)) * stepKm;
+      shot.y += Math.cos(rad(shot.course)) * stepKm;
+      guideTorpedoDepth(shot, dt);
+      shot.travel += stepKm;
+      shot.armed = (shot.armed || 0) + dt;
+      if (!shot.trail) shot.trail = [];
+      const last = shot.trail[shot.trail.length - 1];
+      if (!last || Math.hypot(shot.x - last.x, shot.y - last.y) > 0.03) {
+        shot.trail.push({ x: shot.x, y: shot.y, depth: shot.depth, speed: shot.speed });
+      }
+    }
+
+    function noteLaunch(x, y) {
+      launchPings.push({ x, y, age: 0 });
+    }
+
+    function fireEnemyTorpedo(ship) {
+      const picture = enemyPicture(ship);
+      const aimErr = picture === "clear" ? (propOn ? 2 : 5) : picture === "medium" ? (propOn ? 7 : 12) : (propOn ? 10 : 24);
+      const course = wrap(deg(Math.atan2(own.x - ship.x, own.y - ship.y)) + (Math.random() - 0.5) * aimErr);
+      const tube = tubePoint(ship.x, ship.y, ship.heading, course);
+      const shot = makeShot({ x: tube.x, y: tube.y, depth: ship.depth }, course, depth, enemyTorpedoKind(ship), "OWN", ship.id);
+      shot.tube = tube.tube;
+      shot.side = "hostile";
+      enemyShots.push(shot);
+      noteLaunch(tube.x, tube.y);
+      playSound("incoming");
+    }
+
+    function nextMineId(prefix, cap) {
+      for (let n = 1; n <= cap; n++) {
+        const id = prefix + String(n).padStart(2, "0");
+        if (!mines.some((m) => m.id === id)) return id;
+      }
+      return null;
+    }
+    function deployMine(x, y, mineDepth, owner) {
+      const id = owner === "layer" ? nextMineId("L-", LAYER_MINE_CAP) : nextMineId("P-", mineLoad());
+      if (!id) return false;
+      mines.push({ id, x, y, depth: mineDepth, owner: owner || "player", age: 0, clearOfLayer: false });
+      return true;
+    }
+    function layerStillNear(mine) {
+      if (mine.owner === "player") return Math.hypot(mine.x - own.x, mine.y - own.y) <= MINE_TRIGGER;
+      if (mine.owner === "layer") {
+        const layer = contacts.find((c) => c.role === "minelayer" && !c.sinking);
+        return !!(layer && Math.hypot(mine.x - layer.x, mine.y - layer.y) <= MINE_TRIGGER);
+      }
+      return false;
+    }
+    function detonateMine(index, victimId) {
+      const mine = mines[index];
+      if (!mine) return;
+      mines.splice(index, 1);
+      mineBlasts.push({ x: mine.x, y: mine.y, age: 0 });
+      playSound("blast");
+      if (victimId === "OWN") {
+        hitOwnBoat("bow");
+        document.getElementById("damageReadout").textContent = "OWN SHIP  MINE BLAST  " + own.hits + "/3";
+        ownDamageHold = 4;
+        showResult(false, own.sunk ? "SUBMARINE SUNK" : "MINE BLAST");
+      } else {
+        const target = contacts.find((c) => c.id === victimId);
+        if (target) {
+          applySubHit(target, "bow");
+          showResult(false, "MINE BLAST  " + target.id);
+        }
+      }
+    }
+    function checkMineImpacts(dt) {
+      for (const mine of mines) {
+        mine.age = (mine.age || 0) + dt;
+        if (!mine.clearOfLayer && !layerStillNear(mine)) mine.clearOfLayer = true;
+      }
+      for (let i = mines.length - 1; i >= 0; i--) {
+        const mine = mines[i];
+        if ((mine.age || 0) < MINE_ARM) continue;
+        if (!own.sunk && !(mine.owner === "player" && !mine.clearOfLayer)
+          && Math.hypot(mine.x - own.x, mine.y - own.y) <= MINE_TRIGGER
+          && depthBand(depth, mine.depth)) {
+          detonateMine(i, "OWN");
+          continue;
+        }
+        const victim = contacts.find((c) => {
+          if (c.sinking) return false;
+          if (mine.owner === "layer" && c.role === "minelayer" && !mine.clearOfLayer) return false;
+          return Math.hypot(mine.x - c.x, mine.y - c.y) <= MINE_TRIGGER && depthBand(c.depth, mine.depth);
+        });
+        if (victim) detonateMine(i, victim.id);
+      }
+      for (const blast of mineBlasts) blast.age += dt;
+      for (let i = mineBlasts.length - 1; i >= 0; i--) {
+        if (mineBlasts[i].age > 1.8) mineBlasts.splice(i, 1);
+      }
+    }
+
+    function mineRange(m) {
+      return Math.hypot(m.x - own.x, m.y - own.y);
+    }
+    function mineVisible(m) {
+      if (sonarMode !== "active" || !mineMark.has(m.id)) return false;
+      return mineRange(m) <= MINE_DETECT_KM;
+    }
+    function enemyDetectsMine(enemy, mine) {
+      if (!enemy || enemy.sinking || !mine) return false;
+      if (enemy.sonarMode !== "active") return false;
+      return Math.hypot(mine.x - enemy.x, mine.y - enemy.y) <= MINE_DETECT_KM;
+    }
+    function mineSense() {
+      let best = null;
+      for (const m of mines) {
+        if (!mineVisible(m)) continue;
+        const range = mineRange(m);
+        if (!best || range < best.range) {
+          const bearing = wrap(deg(Math.atan2(m.x - own.x, m.y - own.y)));
+          let rel = bearing - heading;
+          rel = ((rel + 540) % 360) - 180;
+          best = { mine: m, range, bearing, rel };
+        }
+      }
+      return best;
+    }
+
+    function pressureSector(rel) {
+      const a = Math.abs(rel);
+      if (a <= 30) return "AHEAD";
+      if (a >= 150) return "ASTERN";
+      if (rel < 0 && a < 70) return "PORT SIDE";
+      if (rel > 0 && a < 70) return "STBD SIDE";
+      return rel < 0 ? "PORT" : "STARBOARD";
+    }
+
+    function drawPressureGauge() {
+      const sense = mineSense();
+      const c = document.getElementById("gPressure");
+      const g = c.getContext("2d");
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = c.width / dpr, h = c.height / dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = "#07140c";
+      g.fillRect(0, 0, w, h);
+      const cx = w / 2, cy = h * 0.56, r = Math.min(w, h) * 0.36;
+      g.beginPath(); g.arc(cx, cy, r + 5, 0, Math.PI * 2);
+      g.fillStyle = "#0c1c12"; g.fill();
+      g.strokeStyle = "#3d6a48"; g.lineWidth = 2; g.stroke();
+      g.fillStyle = "#d7f5c8";
+      g.font = (w < 70 ? "7px" : "9px") + " Courier New, monospace";
+      g.textAlign = "center";
+      g.fillText("PRESS", cx, w < 70 ? 10 : 11);
+      g.fillStyle = "#5d6c78";
+      g.font = "8px Courier New, monospace";
+      g.fillText("AHEAD", cx, cy - r + 2);
+      g.fillText("ASTERN", cx, cy + r + 8);
+      g.textAlign = "left"; g.fillText("P", cx - r - 2, cy + 3);
+      g.textAlign = "right"; g.fillText("S", cx + r + 2, cy + 3);
+
+      let label = "CLEAR";
+      let brg = "—";
+      if (sense && sense.range <= MINE_DETECT_KM) {
+        const strength = clamp(1 - sense.range / MINE_DETECT_KM, 0, 1);
+        const needle = rad(sense.rel) - Math.PI / 2;
+        g.strokeStyle = strength > 0.55 ? "#d24a3a" : "#d2b46a";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(cx, cy);
+        g.lineTo(cx + Math.cos(needle) * (r - 6), cy + Math.sin(needle) * (r - 6));
+        g.stroke();
+        label = pressureSector(sense.rel) + "  " + sense.range.toFixed(1) + "KM";
+        brg = (sense.rel > 0 ? "+" : "") + Math.round(sense.rel) + " REL";
+      } else {
+        g.strokeStyle = "#1b242c";
+        g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy - (r - 8)); g.stroke();
+      }
+      g.fillStyle = "#c44532";
+      g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#1b242c";
+      g.font = "10px Courier New, monospace";
+      g.textAlign = "center";
+      g.fillText(label, cx, h - 6);
+      document.getElementById("pressureReadout").textContent = label;
+      document.getElementById("mineBearingReadout").textContent = brg;
+    }
+
+    function syncHardware() {
+      const t = throttleIdx / 4;
+      leverPos(document.getElementById("throttleHandle"), t);
+      leverPos(document.getElementById("throttleHandleAtk"), t);
+      leverPos(document.getElementById("depthHandle"), 1 - (orderedDepth - 20) / 380);
+      leverPos(document.getElementById("flapHandle"), (planes + 1) / 2);
+      const wheelEl = document.getElementById("wheel");
+      if (wheelEl) wheelEl.style.transform = `rotate(${wheelAngle}deg)`;
+      placeRudderHandle("rudderLever", "rudderHandle");
+      placeRudderHandle("rudderLeverAtk", "rudderHandleAtk");
+      document.getElementById("headingReadout").textContent = fmtHeading(heading);
+      document.getElementById("liveHeading").textContent = "HDG " + fmtHeading(heading);
+      const damaged = contacts.find((c) => c.damageText);
+      if (damaged && ownDamageHold <= 0) document.getElementById("damageReadout").textContent = damaged.id + "  " + damaged.damageText;
+      document.getElementById("speedReadout").textContent = Math.round(boatSpeed) + " KT";
+      const throttleReadout = document.getElementById("throttleReadout");
+      if (throttleReadout) throttleReadout.textContent = THROTTLE[throttleIdx].name + "  " + THROTTLE[throttleIdx].kt + " KT";
+      document.getElementById("btnRev").classList.toggle("active", throttleIdx === 0);
+      document.getElementById("btnStop").classList.toggle("active", throttleIdx === 1);
+      document.getElementById("btnFwd").classList.toggle("active", throttleIdx >= 2);
+      document.getElementById("depthReadout").textContent = Math.round(depth) + " M";
+      const schemDepth = document.getElementById("schemDepth");
+      if (schemDepth) schemDepth.textContent = Math.round(depth) + "m · " + (pitch > 2 ? "DIVE " : pitch < -2 ? "RISE " : "LEVEL ") + Math.abs(Math.round(pitch)) + "°";
+      const rudDeg = Math.round(rudderOrder * 35);
+      const rudText = rudderOrder < -0.05 ? "PORT " + rudDeg + " DEG" : rudderOrder > 0.05 ? "STBD +" + rudDeg + " DEG" : "RUDDER MIDSHIPS";
+      document.getElementById("rudderReadout").textContent = rudText;
+      document.getElementById("rudderReadoutAtk").textContent = rudText;
+      drawDepthMap();
+      document.getElementById("flapReadout").textContent = planes > 0.15 ? "DIVE PLANES" : planes < -0.15 ? "RISE PLANES" : "LEVEL";
+      document.getElementById("btnRise").classList.toggle("active", planes < -0.15);
+      document.getElementById("btnLevel").classList.toggle("active", Math.abs(planes) <= 0.15);
+      document.getElementById("btnDive").classList.toggle("active", planes > 0.15);
+
+      drawGauge("gHeading", "HDG", String(Math.round(wrap(heading))).padStart(3, "0"), wrap(heading) / 360, [
+        { t: 0, text: "0" }, { t: 0.25, text: "90" }, { t: 0.5, text: "180" }, { t: 0.75, text: "270" }
+      ], true);
+      drawGauge("gDepth", "M", String(Math.round(depth)), (depth - 20) / 380, [
+        { t: 0, text: "20" }, { t: 80 / 380, text: "100" }, { t: 180 / 380, text: "200" }, { t: 280 / 380, text: "300" }, { t: 1, text: "400" }
+      ], false);
+      drawGauge("gSpeed", "KT", boatSpeed.toFixed(1), (boatSpeed + 12) / 30, [
+        { t: 0, text: "-12" }, { t: 12 / 30, text: "0" }, { t: 18 / 30, text: "6" }, { t: 24 / 30, text: "12" }, { t: 1, text: "18" }
+      ], false);
+      drawPressureGauge();
+      updateAmmo();
+      refreshAttack();
+    }
+
+    function frame(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      sweep = wrap(sweep + dt * 46);
+      pingAge += dt;
+      if (matchPhase === "live") step(dt);
+      if (matchPhase === "live") updateSonar(dt, ts);
+      updateAudio(dt);
+      const { w, h, cx, cy, radius } = scopeMetrics();
+      ctx.clearRect(0, 0, w, h);
+      drawRoom(w, h);
+      drawScope(cx, cy, radius, ts);
+      syncHardware();
+      requestAnimationFrame(frame);
+    }
+
+    bindLever("throttleLever", "throttleHandle", (t) => { throttleIdx = Math.round(t * 4); if (throttleIdx !== 1) setProp(true); });
+    bindLever("throttleLeverAtk", "throttleHandleAtk", (t) => { throttleIdx = Math.round(t * 4); if (throttleIdx !== 1) setProp(true); });
+    bindLever("depthLever", "depthHandle", (t) => { orderedDepth = 20 + (1 - t) * 380; });
+    bindLever("flapLever", "flapHandle", (t) => { planes = t * 2 - 1; });
+
+    const wheel = document.getElementById("wheel");
+    let wheelDrag = false;
+    if (wheel) {
+      wheel.addEventListener("pointerdown", (e) => { wheelDrag = true; wheel.setPointerCapture(e.pointerId); });
+      wheel.addEventListener("pointermove", (e) => {
+        if (!wheelDrag) return;
+        const rect = wheel.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        setRudder(dx / 70);
+      });
+      wheel.addEventListener("pointerup", () => { wheelDrag = false; });
+    }
+
+    bindRudderTrack("rudderLever");
+    bindRudderTrack("rudderLeverAtk");
+
+    function beginSonarPing() {
+      sonarPhase = "ping";
+      sonarAge = 0;
+      pingAge = 0;
+      pingSerial += 1;
+      echoHeard.clear();
+      playSound("ping");
+    }
+    function sonarListenWindow() {
+      return (2 * rangeKm) / SOUND_KMPS + SONAR_LISTEN_PAD;
+    }
+    function updateSonar(dt, ts) {
+      if (sonarMode !== "active") {
+        sonarPhase = "listen";
+        passiveToneAge += dt;
+        if (passiveToneAge > 2.4) {
+          passiveToneAge = 0;
+          const heard = contacts.some((c) => !c.sinking && playerPicture(c));
+          if (heard) playSound("listen");
+        }
+        const fill = document.getElementById("sonarFill");
+        const status = document.getElementById("sonarStatus");
+        if (fill) fill.style.width = "100%";
+        if (status) status.textContent = "LISTEN ONLY";
+        return;
+      }
+      if (sonarPhase === "idle" || sonarPhase === "ready" || sonarPhase === "listen") beginSonarPing();
+      sonarAge += dt;
+      if (sonarPhase === "ping") {
+        for (const c of contacts) {
+          if (c.sinking || echoHeard.has(c.id)) continue;
+          const rel = relContact(c);
+          if (rel.range > rangeKm) continue;
+          const echoAt = (2 * rel.range) / SOUND_KMPS;
+          if (sonarAge < echoAt) continue;
+          const strength = sonarEchoStrength(c);
+          echoHeard.add(c.id);
+          if (strength < 0.16) {
+            sonarMark.delete(c.id);
+            continue;
+          }
+          pingFlash.set(c.id, ts);
+          sonarMark.set(c.id, { t: ts, range: rel.range, strength, ping: pingSerial });
+          playSound("echo", strength);
+        }
+        for (const m of mines) {
+          const dx = m.x - own.x, dy = m.y - own.y;
+          const range = Math.hypot(dx, dy);
+          if (range > MINE_DETECT_KM) continue;
+          const echoAt = (2 * range) / SOUND_KMPS;
+          if (sonarAge >= echoAt) mineMark.set(m.id, { t: ts, range });
+        }
+        if (sonarAge >= sonarListenWindow()) {
+          sonarPhase = "cooldown";
+          sonarAge = 0;
+          for (const [id, mark] of sonarMark) {
+            if (mark.ping !== pingSerial) sonarMark.delete(id);
+          }
+        }
+      } else if (sonarPhase === "cooldown" && sonarAge >= SONAR_COOLDOWN) {
+        beginSonarPing();
+      }
+      const fill = document.getElementById("sonarFill");
+      const status = document.getElementById("sonarStatus");
+      if (fill && status) {
+        if (sonarPhase === "ping") {
+          fill.style.width = Math.round(Math.min(1, sonarAge / sonarListenWindow()) * 100) + "%";
+          status.textContent = sonarAge < 0.35 ? "PING OUT" : "WAITING FOR ECHO";
+        } else {
+          const left = Math.max(0, SONAR_COOLDOWN - sonarAge);
+          fill.style.width = Math.round((1 - left / SONAR_COOLDOWN) * 100) + "%";
+          status.textContent = "RECHARGE " + left.toFixed(1) + "S";
+        }
+      }
+    }
+    function setSonarMode(mode) {
+      sonarMode = mode;
+      rangeKm = sensorRange();
+      contactListKey = "";
+      sonarMark.clear();
+      pingFlash.clear();
+      mineMark.clear();
+      echoHeard.clear();
+      if (mode === "active" && matchPhase === "live") beginSonarPing();
+      else sonarPhase = mode === "active" ? "idle" : "listen";
+      const btn = document.getElementById("btnSonarMode");
+      btn.textContent = mode === "active" ? "ACTIVE" : "PASSIVE";
+      btn.classList.toggle("passive", mode === "passive");
+      const sonarReadout = document.getElementById("sonarReadout");
+      if (sonarReadout) sonarReadout.textContent = mode === "active"
+        ? "ACTIVE SONAR · RANGE " + rangeKm.toFixed(1) + " KM"
+        : "PASSIVE SONAR · BEARING + ROUGH DEPTH";
+      const sonarStatus = document.getElementById("sonarStatus");
+      const sonarFill = document.getElementById("sonarFill");
+      if (sonarStatus) sonarStatus.textContent = mode === "active" ? "PING / ECHO" : "LISTEN ONLY";
+      if (sonarFill) sonarFill.style.width = mode === "active" ? "0%" : "100%";
+      document.getElementById("lampSonar").classList.toggle("on", mode === "active");
+      document.getElementById("lampSonar").classList.toggle("warn", mode === "passive");
+      playSound("switch");
+    }
+    document.getElementById("btnSonarMode").onclick = () => setSonarMode(sonarMode === "active" ? "passive" : "active");
+    document.getElementById("btnPing").onclick = () => {
+      if (matchPhase !== "live") return;
+      setSonarMode("active");
+      beginSonarPing();
+    };
+    document.getElementById("btnPassive").onclick = () => {
+      if (matchPhase !== "live") return;
+      setSonarMode("passive");
+    };
+    function setSubType(id) {
+      own.subType = SUB_TYPES[id] ? id : "balanced";
+      reloadAmmo();
+      setSonarMode(sonarMode);
+      areaPrimed = false;
+      seenInside.clear();
+    }
+    document.getElementById("btnSubType").onclick = () => {
+      const i = TYPE_ORDER.indexOf(own.subType);
+      setSubType(TYPE_ORDER[(i + 1) % TYPE_ORDER.length]);
+    };
+    function setControlMode(mode) {
+      controlMode = mode;
+      document.body.classList.toggle("mode-easy", mode === "easy");
+      document.body.classList.toggle("mode-full", mode === "full");
+      const btn = document.getElementById("btnControlMode");
+      btn.textContent = mode === "easy" ? "EASY" : "FULL";
+      btn.classList.toggle("easy", mode === "easy");
+      if (mode === "easy") {
+        orderedDepth = 120;
+        planes = 0;
+      }
+    }
+    document.getElementById("btnControlMode").onclick = () => setControlMode(controlMode === "full" ? "easy" : "full");
+    document.getElementById("btnFwd").onclick = () => { setProp(true); throttleIdx = 3; };
+    document.getElementById("btnStop").onclick = () => { throttleIdx = 1; };
+    document.getElementById("btnRev").onclick = () => { setProp(true); throttleIdx = 0; };
+    document.getElementById("btnRise").onclick = () => { planes = -0.7; };
+    document.getElementById("btnLevel").onclick = () => { planes = 0; };
+    document.getElementById("btnDive").onclick = () => { planes = 0.7; };
+    setControlMode("full");
+    document.getElementById("btnSteer").onclick = () => {
+      const raw = Number(document.getElementById("headingOrder").value);
+      if (!Number.isFinite(raw)) return;
+      orderedHeading = wrap(raw);
+      intercept = false;
+      document.getElementById("btnIntercept").classList.remove("active");
+      document.getElementById("orderReadout").textContent = "STEER " + String(Math.round(orderedHeading)).padStart(3, "0");
+    };
+    document.getElementById("headingOrder").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btnSteer").click();
+    });
+    document.getElementById("btnDrive").onclick = () => setView("drive");
+    document.getElementById("btnAttack").onclick = () => setView("attack");
+    document.getElementById("btnIntercept").onclick = () => {
+      intercept = !intercept;
+      document.getElementById("btnIntercept").classList.toggle("active", intercept);
+      if (!intercept) { setRudder(0); }
+    };
+    document.getElementById("torpDepth").oninput = refreshAttack;
+    document.getElementById("btnLaunch").onclick = () => {
+      if (torpCount <= 0) {
+        showResult(false, "NO TORPEDOES");
+        updateAmmo();
+        return;
+      }
+      const target = contacts.find((c) => c.id === selectedId);
+      if (!target) {
+        showResult(false, "NO LOCK");
+        return;
+      }
+      if (ownShots.length) {
+        showResult(false, "TUBE BUSY");
+        return;
+      }
+      const shotDepth = controlMode === "easy"
+        ? (target.depth <= 8 ? 12 : Math.round(target.depth))
+        : shotDepthValue();
+      if (controlMode !== "easy") document.getElementById("torpDepth").value = String(shotDepth);
+      launchAt(target, relContact(target).bearing, shotDepth);
+    };
+    document.getElementById("btnDemo").onclick = () => playDemo();
+    document.getElementById("btnPropDemo").onclick = () => {
+      demoArmed = false;
+      demoRun = false;
+      forcePropHit = true;
+      reloadAmmo();
+      const target = contacts.find((c) => c.id === "C-44") || contacts.find((c) => c.hull === "sub" && !c.sinking);
+      if (!target) return;
+      target.immobilized = false;
+      target.hits = [];
+      target.damageText = "";
+      if (target.speed === 0) target.speed = 5;
+      setView("attack");
+      selectedId = target.id;
+      const depthSet = target.depth <= 8 ? 12 : Math.round(target.depth);
+      document.getElementById("torpDepth").value = String(depthSet);
+      launchAt(target, relContact(target).bearing, depthSet);
+    };
+    document.getElementById("btnProp").onclick = () => setProp(!propOn);
+    document.getElementById("btnSos").onclick = () => {
+      if (!own.downed || own.sunk || own.hits >= 3) return;
+      sosSent = true;
+      launchPings.push({ x: own.wreckX, y: own.wreckY, age: 0 });
+      showResult(true, "SOS SENT");
+    };
+    document.getElementById("btnRevive").onclick = () => {
+      if (!(own.downed && !own.sunk && own.hits < 3 && sosSent && allyNearWreck())) return;
+      own.downed = false;
+      own.hits = 0;
+      own.immobilized = false;
+      sosSent = false;
+      document.getElementById("btnSos").hidden = true;
+      document.getElementById("btnRevive").hidden = true;
+      document.getElementById("damageReadout").textContent = "OWN SHIP  REVIVED";
+      showResult(true, "REVIVED");
+    };
+    document.getElementById("btnNuke").onclick = () => {
+      if (shoreDistance() > NUKE_RANGE || own.downed) return;
+      if (!nukeArmed) {
+        nukeArmed = true;
+        document.getElementById("btnNuke").textContent = "LAUNCH NUCLEAR";
+        playSound("arm");
+        showResult(true, "NUCLEAR ARMED");
+        return;
+      }
+      nukeArmed = false;
+      document.getElementById("btnNuke").textContent = "ARM NUCLEAR";
+      playSound("win");
+      endMatch(true, "NUCLEAR LAUNCH COMPLETE");
+    };
+    document.getElementById("btnMine").onclick = () => {
+      if (own.downed || own.sunk) {
+        showResult(false, own.sunk ? "SUBMARINE SUNK" : "SUBMARINE DOWN");
+        return;
+      }
+      if (mineCount <= 0) {
+        showResult(false, "NO MINES");
+        updateAmmo();
+        return;
+      }
+      if (!deployMine(own.x, own.y, depth, "player")) {
+        showResult(false, "NO MINES");
+        return;
+      }
+      mineCount -= 1;
+      updateAmmo();
+      playSound("mine");
+      showResult(true, "MINE AWAY");
+    };
+
+    addEventListener("resize", resize);
+    addEventListener("keydown", (e) => {
+      if (e.key === "1") setView("drive");
+      if (e.key === "2") setView("attack");
+      if (e.key === "a" || e.key === "ArrowLeft") setRudder(-0.75);
+      if (e.key === "d" || e.key === "ArrowRight") setRudder(0.75);
+      if (e.key === "s" || e.key === "ArrowDown") setRudder(0);
+      if (e.key === "m") document.getElementById("btnMine").click();
+      if (e.key === "r" || e.key === "R") { setProp(true); throttleIdx = 0; }
+      if (e.key === "x" || e.key === "X") throttleIdx = 1;
+      if (e.key === "f" || e.key === "F") { setProp(true); throttleIdx = Math.min(4, Math.max(2, throttleIdx + 1)); }
+    });
+    addEventListener("keyup", (e) => {
+      if (["a", "d", "ArrowLeft", "ArrowRight"].includes(e.key) && !intercept) {
+        /* rudder holds until centered */
+      }
+    });
+    canvas.addEventListener("click", (e) => {
+      const { cx, cy, radius } = scopeMetrics();
+      let best = null, bestD = matchMedia("(pointer: coarse)").matches ? 40 : 30;
+      if (sonarMode === "passive") {
+        const clickBearing = wrap(deg(Math.atan2(e.clientX - cx, cy - e.clientY)) + heading);
+        bestD = 10;
+        for (const c of contacts) {
+          const rel = relContact(c);
+          if (rel.range > rangeKm || c.sinking) continue;
+          if (playerPicture(c) === "dot") {
+            const p = worldToScope(c.x, c.y, radius);
+            const d = Math.hypot(e.clientX - (cx + p.x), e.clientY - (cy + p.y));
+            if (d < 8) { best = c.id; bestD = d; }
+            continue;
+          }
+          if (playerPicture(c) === "medium") {
+            const p = worldToScope(c.x, c.y, radius);
+            const d = Math.hypot(e.clientX - (cx + p.x), e.clientY - (cy + p.y));
+            if (d < 28 && d < bestD + 18) { bestD = d; best = c.id; }
+            continue;
+          }
+          let delta = Math.abs(rel.bearing - clickBearing);
+          delta = Math.min(delta, 360 - delta);
+          if (delta < bestD) { bestD = delta; best = c.id; }
+        }
+      } else {
+        for (const c of contacts) {
+          const picture = playerPicture(c);
+          if (!sonarMark.has(c.id) && picture !== "medium" && picture !== "dot" && !c.sinking) continue;
+          const p = worldToScope(c.x, c.y, radius);
+          if (picture === "dot") {
+            if (p.range > scopeScaleKm()) continue;
+          } else if ((p.range > scopeScaleKm() || p.range > rangeKm) && !c.sinking) continue;
+          const d = Math.hypot(e.clientX - (cx + p.x), e.clientY - (cy + p.y));
+          const hitR = matchMedia("(pointer: coarse)").matches ? 40 : 30;
+          if (d < hitR && d < bestD) { bestD = d; best = c.id; }
+        }
+      }
+      toggleLock(best);
+    });
+
+    function unlockAudio() {
+      if (!sound.ctx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        sound.ctx = new Ctx();
+        sound.master = sound.ctx.createGain();
+        sound.master.gain.value = sound.muted ? 0 : 0.22;
+        sound.master.connect(sound.ctx.destination);
+        const osc = sound.ctx.createOscillator();
+        const gain = sound.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.value = 48;
+        gain.gain.value = 0;
+        osc.connect(gain);
+        gain.connect(sound.master);
+        osc.start();
+        sound.engine = osc;
+        sound.engineGain = gain;
+      }
+      if (sound.ctx.state === "suspended") sound.ctx.resume();
+    }
+    function playSound(kind, amount) {
+      if (!sound.ctx || sound.muted) return;
+      const t = sound.ctx.currentTime;
+      const out = sound.master;
+      const beep = (freq, dur, type, gain, slide) => {
+        const osc = sound.ctx.createOscillator();
+        const g = sound.ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      };
+      const noise = (dur, gain, freq) => {
+        const n = Math.floor(sound.ctx.sampleRate * dur);
+        const buf = sound.ctx.createBuffer(1, n, sound.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+        const src = sound.ctx.createBufferSource();
+        const filter = sound.ctx.createBiquadFilter();
+        const g = sound.ctx.createGain();
+        src.buffer = buf;
+        filter.type = "bandpass";
+        filter.frequency.value = freq || 700;
+        g.gain.value = gain;
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(out);
+        src.start(t);
+      };
+      if (kind === "ping") { beep(920, 0.28, "sine", 0.5, 420); beep(1840, 0.18, "triangle", 0.12, 900); }
+      else if (kind === "echo") beep(640 + (amount || 0.4) * 280, 0.16, "sine", 0.08 + (amount || 0.3) * 0.16, 380);
+      else if (kind === "listen") beep(210, 0.22, "sine", 0.05, 160);
+      else if (kind === "launch") { noise(0.28, 0.28, 420); beep(180, 0.22, "square", 0.08, 90); }
+      else if (kind === "incoming") beep(520, 0.35, "sawtooth", 0.07, 240);
+      else if (kind === "hit") { noise(0.22, 0.34, 280); beep(90, 0.28, "square", 0.12, 50); }
+      else if (kind === "blast") { noise(0.55, 0.5, 180); beep(70, 0.5, "sawtooth", 0.16, 36); }
+      else if (kind === "mine") beep(1400, 0.08, "square", 0.08, 700);
+      else if (kind === "alert") { beep(760, 0.12, "square", 0.1); beep(760, 0.12, "square", 0.1); }
+      else if (kind === "switch") beep(480, 0.06, "triangle", 0.06, 320);
+      else if (kind === "arm") beep(300, 0.2, "square", 0.08, 520);
+      else if (kind === "win") { beep(392, 0.18, "sine", 0.12); beep(523, 0.28, "sine", 0.12); }
+      else if (kind === "lose") { beep(196, 0.3, "sawtooth", 0.12, 90); beep(130, 0.4, "sawtooth", 0.1, 60); }
+    }
+    function updateAudio(dt) {
+      if (!sound.engineGain || !sound.engine) return;
+      const live = matchPhase === "live" && propOn && !own.sunk && !own.downed;
+      const target = live ? 0.012 + Math.min(0.05, Math.abs(boatSpeed) * 0.0024) : 0;
+      sound.engineGain.gain.value += (target - sound.engineGain.gain.value) * Math.min(1, dt * 4);
+      sound.engine.frequency.value = 42 + Math.abs(boatSpeed) * 1.6;
+    }
+    function showGate(title, body, button) {
+      document.getElementById("matchGate").hidden = false;
+      document.getElementById("gateTitle").textContent = title;
+      document.getElementById("gateBody").textContent = body;
+      document.getElementById("btnStartMatch").textContent = button;
+    }
+    function endMatch(won, text) {
+      if (matchPhase !== "live") return;
+      matchPhase = won ? "won" : "lost";
+      throttleIdx = 1;
+      boatSpeed = 0;
+      playSound(won ? "win" : "lose");
+      showResult(won, text);
+      showGate(won ? "MATCH WON" : "MATCH LOST", text + " Start another match when ready.", "PLAY AGAIN");
+    }
+    function checkMatchEnd(dt) {
+      if (matchPhase !== "live") return;
+      if (own.sunk) {
+        endMatch(false, "OWN BOAT SUNK");
+        return;
+      }
+      const hostiles = contacts.filter((c) => c.kind === "hostile" && !c.sinking);
+      if (!hostiles.length) {
+        endMatch(true, "HOSTILE BOATS SUNK");
+        return;
+      }
+      const striker = hostiles.find((c) => c.y <= FRIENDLY_SHORE_Y + NUKE_RANGE);
+      if (striker) {
+        enemyNukeTimer += dt;
+        if (enemyNukeTimer > 1.2 && enemyNukeTimer < 1.2 + dt + 0.05) showResult(false, "ENEMY IN LAUNCH RANGE");
+        if (enemyNukeTimer >= 8) endMatch(false, "ENEMY NUCLEAR LAUNCH");
+      } else {
+        enemyNukeTimer = Math.max(0, enemyNukeTimer - dt * 0.5);
+      }
+    }
+    function resetMatch() {
+      contacts.splice(0, contacts.length, ...CONTACT_START.map((c) => ({ ...c, hits: [], wake: [] })));
+      mines.splice(0, mines.length, ...MINE_START.map((m) => ({ ...m })));
+      own.hits = 0; own.downed = false; own.sunk = false; own.immobilized = false;
+      placeSpawns();
+      own.wreckX = 0; own.wreckY = 0;
+      heading = 0; orderedHeading = null; boatSpeed = 6; throttleIdx = 2; propOn = true;
+      depth = 120; orderedDepth = 120; planes = 0; pitch = 0; depthRate = 0;
+      rudder = 0; rudderOrder = 0; yawRate = 0; intercept = false;
+      selectedId = null; ownShots = []; enemyShots.length = 0; allyShots.length = 0; spentTrails = [];
+      torpedo = null; trail = []; impact = null; nukeArmed = false; sosSent = false;
+      enemyLaunchTimer = 14; layerTimer = 8; enemyNukeTimer = 0; homeInside = false;
+      launchPings.length = 0; ownWake.length = 0; mineBlasts.length = 0;
+      sonarMark.clear(); pingFlash.clear(); mineMark.clear(); echoHeard.clear();
+      areaPrimed = false; seenInside.clear(); areaAlert = null;
+      document.getElementById("areaAlert").hidden = true;
+      document.body.classList.remove("area-warn");
+      document.getElementById("btnSos").hidden = true;
+      document.getElementById("btnRevive").hidden = true;
+      document.getElementById("btnNuke").textContent = "ARM NUCLEAR";
+      document.getElementById("damageReadout").textContent = "DAMAGE —";
+      setProp(true);
+      reloadAmmo();
+      setSonarMode(sonarMode);
+      setView("drive");
+      contactListKey = "";
+      refreshHpStatus();
+    }
+    function startMatch() {
+      unlockAudio();
+      resetMatch();
+      matchPhase = "live";
+      throttleIdx = 2;
+      boatSpeed = 6;
+      setProp(true);
+      setSonarMode("active");
+      document.getElementById("matchGate").hidden = true;
+      document.getElementById("viewLabel").textContent = "MATCH LIVE, CAPTAIN!";
+      if (sonarMode === "active") beginSonarPing();
+      showResult(true, "MATCH START");
+    }
+    document.getElementById("btnStartMatch").onclick = () => startMatch();
+    document.getElementById("btnGateRole").onclick = () => {
+      const i = TYPE_ORDER.indexOf(own.subType);
+      setSubType(TYPE_ORDER[(i + 1) % TYPE_ORDER.length]);
+      document.getElementById("btnGateRole").textContent = "ROLE " + ownSpec().name;
+    };
+    document.getElementById("btnGateMode").onclick = () => {
+      setControlMode(controlMode === "full" ? "easy" : "full");
+      document.getElementById("btnGateMode").textContent = controlMode === "full" ? "FULL" : "EASY";
+    };
+    document.getElementById("btnSound").onclick = () => {
+      unlockAudio();
+      sound.muted = !sound.muted;
+      if (sound.master) sound.master.gain.value = sound.muted ? 0 : 0.22;
+      document.getElementById("btnSound").textContent = sound.muted ? "SOUND OFF" : "SOUND ON";
+    };
+    addEventListener("pointerdown", unlockAudio, { once: true });
+    addEventListener("keydown", unlockAudio, { once: true });
+
+    resize();
+    setView("drive");
+    updateAmmo();
+    setSonarMode("passive");
+    placeSpawns();
+      showGate("SINGLE PLAYER", "You are the only human captain. Three friendly bots fight beside you. Four enemy bots hold the far shore. Multiplayer is coming soon.", "START SINGLE PLAYER");
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

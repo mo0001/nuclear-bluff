@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nuclear Bluff</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #071018;
+      color: #e7f4ea;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 18px 8px;
+      border-bottom: 1px solid #1d3a48;
+    }
+    h1 { margin: 0; font-family: Georgia, serif; font-weight: 500; letter-spacing: 0.04em; }
+    .sub { color: #9eb4c4; font-size: 13px; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 320px;
+      gap: 16px;
+      padding: 16px;
+    }
+    canvas {
+      width: min(100%, 62vh, 680px);
+      height: auto;
+      aspect-ratio: 1;
+      background: #041018;
+      border: 1px solid #234556;
+      border-radius: 12px;
+    }
+    .panel {
+      background: #0c1c26;
+      border: 1px solid #234556;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    button, select {
+      width: 100%;
+      margin: 4px 0;
+      padding: 8px 10px;
+      background: #143140;
+      color: #e7f4ea;
+      border: 1px solid #3d6b7c;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.primary { background: #1d5a3a; }
+    button.warn { background: #6a2430; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .readout { color: #b9d4c4; font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+    .gate {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 46vh;
+      background: rgba(4, 10, 14, 0.72);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .gate[hidden] { display: none; }
+    .card { width: min(460px, 100%); }
+    .keys { color: #8fb4c4; font-size: 12px; margin-top: 10px; }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      canvas { width: min(100%, 48vh); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Nuclear Bluff</h1>
+      <div class="sub">Atlantic Gate · single-player sonar match</div>
+    </div>
+    <div class="sub" id="linkState">connecting…</div>
+  </header>
+  <main>
+    <div>
+      <canvas id="scope" width="760" height="760"></canvas>
+      <canvas id="depthMap" width="760" height="140" style="width:min(100%,680px);height:140px;margin-top:8px;background:#071018;border:1px solid #234556;border-radius:8px;"></canvas>
+    </div>
+    <section class="panel">
+      <div class="readout" id="status">Waiting for the server.</div>
+      <div class="row">
+        <button data-throttle="rev">REV</button>
+        <button data-throttle="stop">STOP</button>
+        <button data-throttle="slow">SLOW</button>
+        <button data-throttle="std">STD</button>
+      </div>
+      <button data-throttle="full">FULL</button>
+      <div class="row">
+        <button id="left">RUDDER LEFT</button>
+        <button id="right">RUDDER RIGHT</button>
+      </div>
+      <div class="row">
+        <button id="shallower">SHALLOWER</button>
+        <button id="deeper">DEEPER</button>
+      </div>
+      <button id="ping" class="primary">ACTIVE PING</button>
+      <button id="listen">PASSIVE LISTEN</button>
+      <button id="fire">FIRE TORPEDO</button>
+      <button id="mine">LAY MINE</button>
+      <button id="arm">ARM NUCLEAR</button>
+      <button id="launch" class="warn">LAUNCH</button>
+      <div class="keys">A/D rudder · W/S throttle · Q/E depth · Space ping · F fire · M mine · N arm or launch</div>
+    </section>
+  </main>
+
+  <div class="gate" id="gate">
+    <div class="panel card">
+      <h1>Nuclear Bluff</h1>
+      <p class="sub">US boat, south shore. A Soviet boat is already on the north shore. You only see what your sonar hears. Launch is legal within 4.7 km, the compressed 100-mile rule, of the enemy land.</p>
+      <label class="sub" for="role">Boat</label>
+      <select id="role">
+        <option value="balanced">Balanced</option>
+        <option value="recon">Sonar / Recon</option>
+        <option value="attack">Attack</option>
+        <option value="repair">Repair</option>
+        <option value="mine">Mine warfare</option>
+      </select>
+      <button class="primary" id="start">START SINGLE PLAYER</button>
+      <p class="keys">Ping, passive listen, torpedo launch, throttle, and the depth map stay on the panel. The boat starts at SLOW. The Soviet boat is run by the server bot.</p>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const canvas = document.getElementById("scope");
+    const ctx = canvas.getContext("2d");
+    const statusEl = document.getElementById("status");
+    const gate = document.getElementById("gate");
+    const linkState = document.getElementById("linkState");
+    const viewKm = 3.4;
+
+    let state = null;
+    let throttle = "slow";
+    let rudder = 0;
+    let depthTarget = 120;
+    let sonarMode = "passive";
+    const keys = new Set();
+
+    socket.on("connect", () => { linkState.textContent = "server connected"; });
+    socket.on("disconnect", () => { linkState.textContent = "server disconnected"; });
+    socket.on("state", (next) => {
+      state = next;
+      if (next.you) depthTarget = next.you.depthTarget;
+      if (next.phase === "over") {
+        gate.hidden = false;
+        document.getElementById("start").textContent = "PLAY AGAIN";
+        gate.querySelector("p").textContent = (next.youWon ? "MATCH WON. " : "MATCH LOST. ") + (next.reason || "");
+      }
+    });
+
+    function send(extra = {}) {
+      if (!state || state.phase !== "live") return;
+      socket.emit("input", {
+        rudder,
+        throttle,
+        depthTarget,
+        sonarMode,
+        ...extra,
+      });
+    }
+
+    document.getElementById("start").onclick = () => {
+      throttle = "slow";
+      gate.hidden = true;
+      socket.emit("solo:start", { role: document.getElementById("role").value });
+      send();
+    };
+    document.querySelectorAll("[data-throttle]").forEach((btn) => {
+      btn.onclick = () => { throttle = btn.dataset.throttle; send(); };
+    });
+    document.getElementById("left").onmousedown = () => { rudder = -1; send(); };
+    document.getElementById("right").onmousedown = () => { rudder = 1; send(); };
+    document.getElementById("left").onmouseup = document.getElementById("right").onmouseup = () => { rudder = 0; send(); };
+    document.getElementById("shallower").onclick = () => { depthTarget = Math.max(30, depthTarget - 15); send(); };
+    document.getElementById("deeper").onclick = () => { depthTarget = Math.min(230, depthTarget + 15); send(); };
+    document.getElementById("ping").onclick = () => { sonarMode = "active"; send({ ping: true }); };
+    document.getElementById("listen").onclick = () => { sonarMode = "passive"; send(); };
+    document.getElementById("fire").onclick = () => send({ fire: true });
+    document.getElementById("mine").onclick = () => send({ mine: true });
+    document.getElementById("arm").onclick = () => send({ arm: true });
+    document.getElementById("launch").onclick = () => send({ launch: true });
+
+    window.addEventListener("keydown", (ev) => {
+      keys.add(ev.key.toLowerCase());
+      if (ev.key === " ") { ev.preventDefault(); sonarMode = "active"; send({ ping: true }); }
+      if (ev.key.toLowerCase() === "f") send({ fire: true });
+      if (ev.key.toLowerCase() === "m") send({ mine: true });
+      if (ev.key.toLowerCase() === "n") send(state && state.you && state.you.armed ? { launch: true } : { arm: true });
+      if (ev.key.toLowerCase() === "w" || ev.key === "ArrowUp") {
+        throttle = throttle === "std" ? "full" : throttle === "slow" ? "std" : throttle === "stop" ? "slow" : throttle === "rev" ? "stop" : "full";
+        send();
+      }
+      if (ev.key.toLowerCase() === "s" || ev.key === "ArrowDown") {
+        throttle = throttle === "full" ? "std" : throttle === "std" ? "slow" : throttle === "slow" ? "stop" : "rev";
+        send();
+      }
+    });
+    window.addEventListener("keyup", (ev) => keys.delete(ev.key.toLowerCase()));
+
+    setInterval(() => {
+      rudder = (keys.has("a") || keys.has("arrowleft") ? -1 : 0) + (keys.has("d") || keys.has("arrowright") ? 1 : 0);
+      if (keys.has("q")) depthTarget = Math.max(30, depthTarget - 2);
+      if (keys.has("e")) depthTarget = Math.min(230, depthTarget + 2);
+      send();
+    }, 120);
+
+    function worldToScope(x, y, you, cx, cy, radius) {
+      const dx = x - you.x;
+      const dy = y - you.y;
+      const h = you.heading * Math.PI / 180;
+      const rx = dx * Math.cos(h) - dy * Math.sin(h);
+      const ry = dx * Math.sin(h) + dy * Math.cos(h);
+      return { x: cx + (rx / viewKm) * radius, y: cy - (ry / viewKm) * radius };
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = 330;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#041018";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#1d4e68";
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (!state || !state.you) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      const you = state.you;
+      const map = state.map;
+
+      function mark(x, y, color, r) {
+        const p = worldToScope(x, y, you, cx, cy, radius);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (map) {
+        const north = worldToScope(you.x, map.sovietShoreY, you, cx, cy, radius);
+        const south = worldToScope(you.x, map.usShoreY, you, cx, cy, radius);
+        ctx.strokeStyle = "#8a3a42";
+        ctx.beginPath();
+        ctx.moveTo(north.x - 80, north.y);
+        ctx.lineTo(north.x + 80, north.y);
+        ctx.stroke();
+        ctx.strokeStyle = "#3f6b45";
+        ctx.beginPath();
+        ctx.moveTo(south.x - 80, south.y);
+        ctx.lineTo(south.x + 80, south.y);
+        ctx.stroke();
+        for (const bank of map.banks) mark(bank.x, bank.y, "rgba(194,178,122,0.35)", Math.max(6, (bank.r / viewKm) * radius));
+        for (const valley of map.valleys) mark(valley.x, valley.y, "rgba(8,40,56,0.9)", Math.max(5, (valley.r / viewKm) * radius));
+        for (const rock of map.rocks) mark(rock.x, rock.y, "#8d8670", Math.max(4, (rock.r / viewKm) * radius));
+        const home = map.homes[you.team];
+        mark(home.x, home.y, "#8dffb0", 5);
+      }
+
+      for (const mine of state.mines || []) mark(mine.x, mine.y, mine.own ? "#d8c27a" : "#e0a0a0", 4);
+      for (const shot of state.torpedoes || []) mark(shot.x, shot.y, shot.own ? "#9be7ff" : "#ffb0b0", 3);
+      for (const contact of state.contacts || []) {
+        mark(contact.x, contact.y, contact.quality === "clear" ? "#ffd27a" : "#f0b0b0", contact.quality === "clear" ? 7 : 5);
+      }
+
+      if (you.pingAge != null && you.sonarMode === "active") {
+        const ring = Math.min(radius, (you.pingAge * 3.4 / viewKm) * radius);
+        ctx.strokeStyle = "rgba(160, 230, 255, 0.7)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, ring, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#8dffb0";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 12);
+      ctx.lineTo(cx + 8, cy + 10);
+      ctx.lineTo(cx - 8, cy + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#e7f4ea";
+      ctx.font = "14px Consolas, monospace";
+      ctx.fillText("HDG " + String(Math.round(you.heading)).padStart(3, "0") + "   OWN SHIP", 18, 28);
+
+      const depthCanvas = document.getElementById("depthMap");
+      const dg = depthCanvas.getContext("2d");
+      dg.fillStyle = "#071018";
+      dg.fillRect(0, 0, depthCanvas.width, depthCanvas.height);
+      const yOf = (meters) => 16 + (meters / 240) * 108;
+      dg.strokeStyle = "#f0d78a";
+      dg.beginPath();
+      dg.moveTo(12, yOf(78));
+      dg.lineTo(748, yOf(78));
+      dg.stroke();
+      dg.fillStyle = "#f0d78a";
+      dg.font = "12px Consolas, monospace";
+      dg.fillText("LAYER 78 m", 16, yOf(78) - 4);
+      dg.fillStyle = "#8dffb0";
+      dg.beginPath();
+      dg.arc(80, yOf(you.depth), 6, 0, Math.PI * 2);
+      dg.fill();
+      dg.fillStyle = "#d5eef8";
+      dg.fillText("OWN " + you.depth + " m", 94, yOf(you.depth) + 4);
+      for (const contact of state.contacts || []) {
+        if (contact.depth == null) continue;
+        dg.fillStyle = "#ffd27a";
+        dg.beginPath();
+        dg.arc(220, yOf(contact.depth), 5, 0, Math.PI * 2);
+        dg.fill();
+      }
+
+      const contacts = (state.contacts || []).map((c) => c.id + " " + c.bearing + "° " + c.range + " km " + c.quality).join("\n") || "no sonar contact";
+      statusEl.textContent = [
+        you.team.toUpperCase() + " · " + you.role + " · " + you.zone,
+        "SPD " + you.speed + " kt   DEPTH " + you.depth + " m   " + you.layer + " layer",
+        "ACTION " + you.action + "   HITS " + you.hits + "/3",
+        "TORPS " + you.torps + "   MINES " + you.mines,
+        "ENEMY SHORE " + you.shoreKm + " km   LAUNCH " + (you.launchLegal ? "LEGAL" : "OUT OF BAND"),
+        you.armed ? "NUCLEAR ARMED" : you.arming ? "ARMING " + you.arming + "s" : "NUCLEAR SAFE",
+        you.launching ? "LAUNCH " + you.launching + "s" : "",
+        "",
+        contacts,
+      ].filter(Boolean).join("\n");
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

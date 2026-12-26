@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1320" viewBox="0 0 980 1320">
+  <rect width="980" height="1320" fill="#071018"/>
+  <text x="490" y="36" text-anchor="middle" fill="#e7f4ea" font-family="Georgia, serif" font-size="28">Atlantic Gate</text>
+  <text x="490" y="60" text-anchor="middle" fill="#9eb4c4" font-family="Consolas, monospace" font-size="13">US south shore · Soviet north shore · contested Atlantic · thermocline 78 m</text>
+
+  <!-- chart frame: x -6.2..6.2, y -7.6..7.6 -->
+  <g transform="translate(150,86)">
+    <!-- helpers: sx = (x+6.2)*56, sy = (7.6-y)*64 -->
+
+    <!-- water -->
+    <rect x="0" y="0" width="694" height="973" fill="#0c2a3c"/>
+
+    <!-- zones -->
+    <rect x="56" y="57.6" width="582" height="151" fill="#6a2430" opacity="0.38"/>
+    <rect x="56" y="208.6" width="582" height="547" fill="#1d4e68" opacity="0.35"/>
+    <rect x="56" y="755.6" width="582" height="151" fill="#1d5a3a" opacity="0.42"/>
+
+    <!-- shores -->
+    <path d="M0,40 C80,28 160,52 250,36 C340,20 430,48 520,32 C600,20 660,44 694,34 L694,0 L0,0 Z" fill="#8a3a42"/>
+    <path d="M0,930 C90,948 180,918 280,940 C380,962 470,922 560,944 C640,960 690,928 694,938 L694,973 L0,973 Z" fill="#3f6b45"/>
+
+    <!-- lanes -->
+    <rect x="56" y="250" width="168" height="470" fill="none" stroke="#7ec8e3" stroke-dasharray="6 6" opacity="0.7"/>
+    <rect x="280" y="250" width="134" height="470" fill="none" stroke="#e2c56a" stroke-dasharray="6 6" opacity="0.8"/>
+    <rect x="470" y="250" width="168" height="470" fill="none" stroke="#7ec8e3" stroke-dasharray="6 6" opacity="0.7"/>
+    <text x="140" y="242" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="12">WEST LANE</text>
+    <text x="347" y="242" text-anchor="middle" fill="#f0d78a" font-family="Consolas, monospace" font-size="12">CENTRAL LANE</text>
+    <text x="554" y="242" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="12">EAST LANE</text>
+
+    <!-- territorial and launch lines -->
+    <line x1="56" y1="215" x2="638" y2="215" stroke="#f0b0b0" stroke-dasharray="8 5"/>
+    <line x1="56" y1="758" x2="638" y2="758" stroke="#b7e0c0" stroke-dasharray="8 5"/>
+    <line x1="56" y1="365" x2="638" y2="365" stroke="#ffd27a" stroke-width="2"/>
+    <line x1="56" y1="607" x2="638" y2="607" stroke="#ffd27a" stroke-width="2"/>
+    <text x="644" y="219" fill="#f0b0b0" font-family="Consolas, monospace" font-size="11">Soviet line</text>
+    <text x="644" y="762" fill="#b7e0c0" font-family="Consolas, monospace" font-size="11">US line</text>
+    <text x="644" y="369" fill="#ffd27a" font-family="Consolas, monospace" font-size="11">US launch</text>
+    <text x="644" y="611" fill="#ffd27a" font-family="Consolas, monospace" font-size="11">Soviet launch</text>
+
+    <!-- banks -->
+    <ellipse cx="168" cy="794" rx="50" ry="42" fill="#c2b27a" opacity="0.55"/>
+    <ellipse cx="213" cy="461" rx="62" ry="52" fill="#c2b27a" opacity="0.5"/>
+    <ellipse cx="515" cy="192" rx="48" ry="40" fill="#c2b27a" opacity="0.55"/>
+    <text x="168" y="798" text-anchor="middle" fill="#2a2414" font-family="Consolas, monospace" font-size="11">Sable Bank</text>
+    <text x="213" y="465" text-anchor="middle" fill="#2a2414" font-family="Consolas, monospace" font-size="11">Azores Bank</text>
+    <text x="515" y="196" text-anchor="middle" fill="#2a2414" font-family="Consolas, monospace" font-size="11">Charlie Bank</text>
+
+    <!-- valleys -->
+    <ellipse cx="146" cy="602" rx="45" ry="38" fill="#083044" stroke="#4aa0c4"/>
+    <ellipse cx="302" cy="448" rx="36" ry="32" fill="#083044" stroke="#4aa0c4"/>
+    <ellipse cx="538" cy="467" rx="50" ry="42" fill="#062838" stroke="#4aa0c4"/>
+    <ellipse cx="224" cy="755" rx="31" ry="26" fill="#0a384c" stroke="#4aa0c4"/>
+    <ellipse cx="448" cy="230" rx="31" ry="26" fill="#0a384c" stroke="#4aa0c4"/>
+    <text x="146" y="606" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="10">Western Deep</text>
+    <text x="302" y="452" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="10">Central Trough</text>
+    <text x="538" y="471" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="10">Eastern Trench</text>
+    <text x="224" y="778" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="10">US Shelf Valley</text>
+    <text x="448" y="234" text-anchor="middle" fill="#b9e4f4" font-family="Consolas, monospace" font-size="10">Kola Approach Valley</text>
+
+    <!-- ridge rocks -->
+    <circle cx="358" cy="589" r="17" fill="#8d8670"/>
+    <circle cx="381" cy="499" r="19" fill="#8d8670"/>
+    <circle cx="353" cy="416" r="18" fill="#8d8670"/>
+    <circle cx="392" cy="339" r="16" fill="#8d8670"/>
+    <circle cx="370" cy="454" r="10" fill="#d9d0b0"/>
+    <text x="384" y="450" fill="#efe6c8" font-family="Consolas, monospace" font-size="10">Ridge Islet</text>
+    <text x="410" y="470" fill="#efe6c8" font-family="Consolas, monospace" font-size="12">RIDGE SPINE</text>
+    <text x="250" y="575" fill="#f0d78a" font-family="Consolas, monospace" font-size="11">south gap</text>
+    <text x="248" y="455" fill="#f0d78a" font-family="Consolas, monospace" font-size="11">mid gap</text>
+    <text x="248" y="360" fill="#f0d78a" font-family="Consolas, monospace" font-size="11">north gap</text>
+
+    <!-- other rocks -->
+    <circle cx="202" cy="429" r="15" fill="#7d7864"/>
+    <circle cx="246" cy="518" r="13" fill="#7d7864"/>
+    <circle cx="504" cy="550" r="12" fill="#7d7864"/>
+    <circle cx="482" cy="384" r="15" fill="#7d7864"/>
+    <circle cx="269" cy="717" r="12" fill="#7d7864"/>
+    <circle cx="437" cy="243" r="13" fill="#7d7864"/>
+
+    <!-- homes and spawns -->
+    <circle cx="347" cy="835" r="28" fill="none" stroke="#8dffb0" stroke-width="2"/>
+    <circle cx="347" cy="138" r="28" fill="none" stroke="#ffb0b0" stroke-width="2"/>
+    <rect x="258" y="810" width="179" height="19" fill="none" stroke="#8dffb0" stroke-dasharray="4 3"/>
+    <rect x="258" y="144" width="179" height="19" fill="none" stroke="#ffb0b0" stroke-dasharray="4 3"/>
+    <text x="347" y="870" text-anchor="middle" fill="#b8ffd0" font-family="Consolas, monospace" font-size="12">US HOME</text>
+    <text x="347" y="118" text-anchor="middle" fill="#ffd0d0" font-family="Consolas, monospace" font-size="12">SOVIET HOME</text>
+    <text x="347" y="806" text-anchor="middle" fill="#d8ffe6" font-family="Consolas, monospace" font-size="10">US spawn · hdg 000 · 120 m</text>
+    <text x="347" y="176" text-anchor="middle" fill="#ffe0e0" font-family="Consolas, monospace" font-size="10">Soviet spawn · hdg 180 · 120 m</text>
+
+    <!-- labels -->
+    <text x="347" y="28" text-anchor="middle" fill="#ffd6d6" font-family="Georgia, serif" font-size="16">SOVIET TERRITORY · KOLA FRONT</text>
+    <text x="347" y="500" text-anchor="middle" fill="#d5eef8" font-family="Georgia, serif" font-size="16" opacity="0.85">CONTESTED ATLANTIC</text>
+    <text x="347" y="910" text-anchor="middle" fill="#d4f5dc" font-family="Georgia, serif" font-size="16">US TERRITORY · ATLANTIC SEABOARD</text>
+    <text x="70" y="960" fill="#cfe8d4" font-family="Consolas, monospace" font-size="11">Launch rule: within 100 nmi / 4.7 km of enemy land. Patrol X = ±5.2 km.</text>
+  </g>
+
+  <g transform="translate(70,1078)">
+    <text x="0" y="0" fill="#e7f4ea" font-family="Georgia, serif" font-size="16">Thermocline · depth section</text>
+    <rect x="0" y="14" width="840" height="150" fill="#0c2a3c" stroke="#31566a"/>
+    <rect x="0" y="14" width="840" height="53" fill="#1d6f8a" opacity="0.55"/>
+    <rect x="0" y="67" width="840" height="97" fill="#06202c"/>
+    <line x1="0" y1="67" x2="840" y2="67" stroke="#f0d78a" stroke-width="3"/>
+    <text x="12" y="40" fill="#e7f6fb" font-family="Consolas, monospace" font-size="13">ABOVE LAYER · 50–70 m · louder, better active paint</text>
+    <text x="12" y="62" fill="#f0d78a" font-family="Consolas, monospace" font-size="13">THERMOCLINE 78 m · cross-layer hearing drops to 0.38</text>
+    <text x="12" y="108" fill="#b9e4f4" font-family="Consolas, monospace" font-size="13">BELOW LAYER · opening depth 120 m · standard transit</text>
+    <text x="12" y="132" fill="#8fb4c4" font-family="Consolas, monospace" font-size="13">NEAR SEABED IN A VALLEY · extra mask · Eastern Trench and Central Trough hide best</text>
+    <text x="12" y="154" fill="#8fb4c4" font-family="Consolas, monospace" font-size="13">SHELF NEAR EITHER SHORE · too shallow for the seabed hide</text>
+  </g>
+
+  <text x="40" y="1270" fill="#9eb4c4" font-family="Consolas, monospace" font-size="12">North is up. Green is US water, red is Soviet water, blue is contested. Gold lines are nuclear launch bands.</text>
+  <text x="40" y="1290" fill="#9eb4c4" font-family="Consolas, monospace" font-size="12">Banks are shallow cover. Dark ovals are valleys. Gray circles are rocks. Spawn boxes sit at 120 m, below the 78 m layer.</text>
+  <text x="40" y="1310" fill="#9eb4c4" font-family="Consolas, monospace" font-size="12">Source: maps/atlantic-gate-map.md · compressed match scale</text>
+</svg>
