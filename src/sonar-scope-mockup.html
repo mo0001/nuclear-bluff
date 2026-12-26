@@ -2019,6 +2019,8 @@
           <span>HDG <b id="statusHeading">000°</b></span>
           <span>DEPTH <b id="statusDepth">120 M</b></span>
           <span>MINES <b id="minePort">P</b><b id="mineClear">CLEAR</b><b id="mineStbd">S</b></span>
+          <span>RESPAWNS <b id="statusLives">2</b></span>
+          <span>ENEMY LIVES <b id="statusFoes">12</b></span>
         </div>
       </div>
       <div id="helmNote" hidden></div>
@@ -2565,6 +2567,50 @@
         x: clamp(player.x + randBetween(-1.6, 1.6), -(PATROL_X - 1.2), PATROL_X - 1.2),
         y: clamp(player.y + 6.6, 1.6, ENEMY_SHORE_Y - 1.8),
       };
+    }
+    const RESPAWNS = 2;
+    const RESPAWN_DELAY = 3;
+    let ownRespawns = RESPAWNS;
+    let ownRespawnTimer = 0;
+    function spawnBand(friendly) {
+      return friendly
+        ? [FRIENDLY_SHORE_Y + 1.3, FRIENDLY_SHORE_Y + NUKE_RANGE - 0.45]
+        : [ENEMY_SHORE_Y - NUKE_RANGE + 0.45, ENEMY_SHORE_Y - 1.3];
+    }
+    function respawnContact(c) {
+      const [yMin, yMax] = spawnBand(c.kind === "friendly");
+      const taken = contacts.filter((o) => o !== c && !o.sinking).map((o) => ({ x: o.x, y: o.y }));
+      let spot = randomSpawn(yMin, yMax, taken, 0.7);
+      for (let i = 0; i < 8 && Math.hypot(spot.x - own.x, spot.y - own.y) < 3; i++) spot = randomSpawn(yMin, yMax, taken, 0.7);
+      Object.assign(c, {
+        x: spot.x, y: spot.y, heading: c.kind === "friendly" ? 0 : 180, prevHeading: null,
+        respawns: c.respawns - 1, sinking: false, sinkAge: 0, hits: [], damageText: "",
+        immobilized: false, speed: 4, propOn: true, wake: [], torps: contactSpec(c).torps, fireCool: 16,
+      });
+      sonarMark.delete(c.id); pingFlash.delete(c.id); echoHeard.delete(c.id); echoOut.delete(c.id);
+      if (selectedId === c.id) selectedId = null;
+    }
+    function respawnOwn() {
+      ownRespawns -= 1;
+      ownRespawnTimer = 0;
+      const [yMin, yMax] = spawnBand(true);
+      const foes = contacts.filter((c) => c.kind === "hostile" && !c.sinking).map((c) => ({ x: c.x, y: c.y }));
+      const spot = randomSpawn(yMin, yMax, foes, 3);
+      own.x = spot.x; own.y = spot.y;
+      own.hits = 0; own.downed = false; own.sunk = false; own.immobilized = false;
+      own.wreckX = 0; own.wreckY = 0;
+      heading = 0; orderedHeading = null; boatSpeed = 0; throttleIdx = 1; stickKt = 0;
+      depth = 120; orderedDepth = 120; planes = 0; pitch = 0; depthRate = 0;
+      rudder = 0; rudderOrder = 0; yawRate = 0;
+      sosSent = false; nukeArmed = false; ownWake.length = 0;
+      document.getElementById("btnSos").hidden = true;
+      document.getElementById("btnRevive").hidden = true;
+      document.getElementById("damageReadout").textContent = "DAMAGE —";
+      setProp(true);
+      reloadAmmo();
+      playSound("ping");
+      showResult(true, "BACK IN THE FIGHT · " + ownRespawns + " RESPAWN" + (ownRespawns === 1 ? "" : "S") + " LEFT");
+      refreshHpStatus();
     }
     function placeSpawns() {
       const taken = [];
@@ -4501,7 +4547,8 @@
       }
       for (let i = contacts.length - 1; i >= 0; i--) {
         if (contacts[i].sinking && contacts[i].sinkAge > 3.4) {
-          contacts.splice(i, 1);
+          if (contacts[i].respawns > 0 && matchPhase === "live") respawnContact(contacts[i]);
+          else contacts.splice(i, 1);
           contactListKey = "";
         }
       }
@@ -5898,11 +5945,15 @@
     function checkMatchEnd(dt) {
       if (matchPhase !== "live") return;
       if (own.sunk) {
-        endMatch(false, "OWN BOAT SUNK");
-        return;
+        if (ownRespawns <= 0) {
+          endMatch(false, "OWN BOAT SUNK · NO RESPAWNS LEFT");
+          return;
+        }
+        ownRespawnTimer += dt;
+        if (ownRespawnTimer >= RESPAWN_DELAY) respawnOwn();
       }
       const hostiles = contacts.filter((c) => c.kind === "hostile" && !c.sinking);
-      if (!hostiles.length) {
+      if (!contacts.some((c) => c.kind === "hostile" && (!c.sinking || c.respawns > 0))) {
         endMatch(true, "HOSTILE BOATS SUNK");
         return;
       }
@@ -5916,7 +5967,8 @@
       }
     }
     function resetMatch() {
-      contacts.splice(0, contacts.length, ...CONTACT_START.map((c) => ({ ...c, hits: [], wake: [] })));
+      contacts.splice(0, contacts.length, ...CONTACT_START.map((c) => ({ ...c, hits: [], wake: [], respawns: RESPAWNS })));
+      ownRespawns = RESPAWNS; ownRespawnTimer = 0;
       mines.splice(0, mines.length, ...MINE_START.map((m) => ({ ...m })));
       own.hits = 0; own.downed = false; own.sunk = false; own.immobilized = false;
       placeSpawns();
@@ -5971,7 +6023,13 @@
       const obj = document.getElementById("objective");
       const objText = document.getElementById("objText");
       const threat = enemyNukeTimer > 0.5;
-      objText.textContent = threat ? "Enemy at your coast. Sink it!" : inRange ? "In range. Hold LAUNCH" : "Reach the enemy coast · " + toGo.toFixed(1) + " km";
+      objText.textContent = own.sunk && ownRespawns > 0
+        ? "Sunk. Respawning in " + Math.max(1, Math.ceil(RESPAWN_DELAY - ownRespawnTimer)) + "…"
+        : threat ? "Enemy at your coast. Sink it!" : inRange ? "In range. Hold LAUNCH" : "Reach the enemy coast · " + toGo.toFixed(1) + " km";
+      const lives = document.getElementById("statusLives");
+      if (lives) lives.textContent = String(ownRespawns);
+      const foes = document.getElementById("statusFoes");
+      if (foes) foes.textContent = String(contacts.reduce((n, c) => n + (c.kind === "hostile" ? (c.sinking ? 0 : 1) + (c.respawns || 0) : 0), 0));
       obj.classList.toggle("warn", threat);
       obj.classList.toggle("ready", inRange && !threat);
 
@@ -6109,7 +6167,7 @@
     updateAmmo();
     setSonarMode("passive");
     placeSpawns();
-      showGate("SINGLE PLAYER", "You and three friendly boats against four enemies. Get close enough to their coast and launch.", "START SINGLE PLAYER");
+      showGate("SINGLE PLAYER", "You and three friendly boats against four enemies. Every boat gets 2 respawns. Get close enough to their coast and launch.", "START SINGLE PLAYER");
     requestAnimationFrame(frame);
   </script>
 </body>
