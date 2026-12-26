@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#040807" />
+  <link rel="manifest" href="manifest.webmanifest" />
     <title>Nuclear Bluff</title>
   <style>
     :root {
@@ -23,7 +28,13 @@
       color: var(--ink);
       font-family: "Courier New", Courier, "Lucida Console", monospace;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+      touch-action: none;
     }
+    input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
     body::before {
       content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2;
       opacity: .28;
@@ -1971,6 +1982,8 @@
       body.scope-hud .dive-track #btnDive { top: 68px; }
       body.scope-hud .top-actions button, body.scope-hud .menu-btn { min-height: 32px; }
     }
+    body.match-live button, body.match-live .joystick, body.match-live .dive-track, body.match-live canvas { touch-action: none; }
+    body.match-live .menu-sheet button, body.match-live #chatPanel button { touch-action: pan-y; }
   </style>
 </head>
 <body class="view-drive mode-full scope-hud">
@@ -5502,20 +5515,25 @@
         stickKt = push > 0 ? live * 25 : -live * 10;
         throttleIdx = stickKt > 13 ? 4 : stickKt > 1 ? 3 : stickKt < -1 ? 0 : 1;
       };
-      const end = () => {
-        if (!active) return;
+      let stickPointer = null;
+      const end = (e) => {
+        if (!active || (e && e.pointerId !== stickPointer)) return;
         active = false;
+        stickPointer = null;
         knob.style.transform = "translate(0, 0)";
         setRudder(0);
-        stickKt = 0;
         throttleIdx = 1; stickKt = 0;
       };
       stick.addEventListener("pointerdown", (e) => {
+        if (active) return;
+        e.preventDefault();
         active = true;
+        stickPointer = e.pointerId;
         apply(e);
         try { stick.setPointerCapture(e.pointerId); } catch (err) {}
       });
-      stick.addEventListener("pointermove", (e) => { if (active) apply(e); });
+      stick.addEventListener("pointermove", (e) => { if (active && e.pointerId === stickPointer) apply(e); });
+      stick.addEventListener("lostpointercapture", end);
       stick.addEventListener("pointerup", end);
       stick.addEventListener("pointercancel", end);
     })();
@@ -6032,7 +6050,42 @@
       showResult(true, "MATCH START");
       placeCombatPads();
     }
-    document.getElementById("btnStartMatch").onclick = () => startMatch();
+    function enterPlayScreen() {
+      if (!matchMedia("(pointer: coarse)").matches || document.fullscreenElement) return;
+      const root = document.documentElement;
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!req) return;
+      Promise.resolve(req.call(root, { navigationUI: "hide" }))
+        .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape"))
+        .catch(() => {});
+    }
+    document.getElementById("btnStartMatch").onclick = () => { enterPlayScreen(); startMatch(); };
+    (function bindTouchPlay() {
+      const instant = (btn) => btn && !btn.disabled && btn.id !== "btnHoldLaunch" && !btn.closest(".menu-sheet, #chatPanel, #matchGate");
+      document.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" || !document.body.classList.contains("match-live")) return;
+        const btn = e.target.closest && e.target.closest("button");
+        if (!instant(btn)) return;
+        e.preventDefault();
+        btn._tapAt = performance.now();
+        btn.click();
+      }, true);
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest && e.target.closest("button");
+        if (e.isTrusted && btn && btn._tapAt && performance.now() - btn._tapAt < 800) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }, true);
+      const block = (e) => { if (!e.target.closest || !e.target.closest("input, textarea")) e.preventDefault(); };
+      document.addEventListener("contextmenu", block);
+      document.addEventListener("dblclick", block);
+      document.addEventListener("selectstart", block);
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 1 || !e.target.closest(".menu-sheet, #chatPanel, #matchGate, .gate-card")) e.preventDefault();
+      }, { passive: false });
+    })();
     document.getElementById("btnGateRole").onclick = () => {
       const i = TYPE_ORDER.indexOf(own.subType);
       setSubType(TYPE_ORDER[(i + 1) % TYPE_ORDER.length]);

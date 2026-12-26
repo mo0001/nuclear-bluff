@@ -1,0 +1,10 @@
+{
+  "name": "Nuclear Bluff",
+  "short_name": "Nuclear Bluff",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#040807",
+  "theme_color": "#040807"
+}
